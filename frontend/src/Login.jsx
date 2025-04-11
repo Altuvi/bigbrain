@@ -1,19 +1,30 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
+import config from "../backend.config.json";
+import { useNavigate } from "react-router-dom";
 
-function Login() {
+function Login({ successJob, token }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (token) {
+      navigate("/dashboard");
+    }
+  }, [token, navigate]);
 
   const login = async () => {
     try {
       const response = await axios.post(
-        "http://localhost:5000/admin/auth/login",
+        `http://localhost:${config.BACKEND_PORT}/admin/auth/login`,
         { email: email, password: password }
       );
-      //   const token = response.data.token;
+      const token = response.data.token;
+      successJob(token);
     } catch (error) {
-      alert("Error: " + error.response.data.message);
+      console.log(error);
+      alert("Error: " + error.response.data.error);
     }
   };
 

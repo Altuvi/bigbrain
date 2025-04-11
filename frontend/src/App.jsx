@@ -1,24 +1,12 @@
-import { useState } from "react";
-import axios from "axios";
-import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
-
-import Register from "./Register";
-import Login from "./Login";
+import { BrowserRouter as Router } from "react-router-dom";
+import Pages from "./Pages";
+import "./App.css";
 
 function App() {
   return (
-    <>
-      <Router>
-        <Link to="/register">Register</Link>
-        &nbsp;|&nbsp;
-        <Link to="/login">Login</Link>
-        <hr />
-        <Routes>
-          <Route path="/register" element={<Register />}></Route>
-          <Route path="/login" element={<Login />}></Route>
-        </Routes>
-      </Router>
-    </>
+    <Router>
+      <Pages />
+    </Router>
   );
 }
 

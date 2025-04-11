@@ -1,32 +1,46 @@
 import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "/vite.svg";
+import axios from "axios";
+import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
+
+import Register from "./Register";
+import Login from "./Login";
 
 function App() {
-  const [count, setCount] = useState(0);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const register = async () => {
+    try {
+      const response = await axios.post(
+        "http://localhost:5000/admin/auth/register",
+        { email: email, password: password }
+      );
+      const token = response.data.token;
+    } catch (error) {
+      console.error("Error registering:", error.response.data.error);
+    }
+  };
 
   return (
     <>
-      <div>
-        <a href="https://vitejs.dev" target="_blank" rel="noreferrer noopener">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank" rel="noreferrer noopener">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button id="counter" onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more Test
-      </p>
+      <h1>Register</h1>
+      Email:{" "}
+      <input
+        type="text"
+        name=""
+        id=""
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      Password:{" "}
+      <input
+        type="password"
+        name=""
+        id=""
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
+      <button onClick={register}>Register</button>
     </>
   );
 }

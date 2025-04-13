@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import config from "../backend.config.json";
+import { BACKEND_PORT } from "../backend.config.json";
 import { useNavigate } from "react-router-dom";
 
 function Register({ successJob, token }) {
@@ -57,7 +57,7 @@ function Register({ successJob, token }) {
   const register = async () => {
     try {
       const response = await axios.post(
-        `http://localhost:${config.BACKEND_PORT}/admin/auth/register`,
+        `http://localhost:${BACKEND_PORT}/admin/auth/register`,
         { name: form.name, email: form.email, password: form.password }
       );
       const token = response.data.token;

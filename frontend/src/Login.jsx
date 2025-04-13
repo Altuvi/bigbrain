@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import config from "../backend.config.json";
+import { BACKEND_PORT } from "../backend.config.json";
 import { useNavigate } from "react-router-dom";
 
 function Login({ successJob, token }) {
@@ -47,7 +47,7 @@ function Login({ successJob, token }) {
   const login = async () => {
     try {
       const response = await axios.post(
-        `http://localhost:${config.BACKEND_PORT}/admin/auth/login`,
+        `http://localhost:${BACKEND_PORT}/admin/auth/login`,
         { email: form.email, password: form.password }
       );
       const token = response.data.token;
@@ -90,15 +90,15 @@ function Login({ successJob, token }) {
       <form 
         className="w-full max-w-md ml-5" 
         onSubmit={(e) => {
-          e.preventDefault;
+          e.preventDefault();
           login();
         }}>
         {renderInput("email", "email", "Email", "clement@email.com")}
         {renderInput("password", "password", "Password", "")}
         <br />
         <button
+          type="submit"
           className="btn btn-primary"
-          onClick={login}
           disabled={!isFormValid}
         >
           Login

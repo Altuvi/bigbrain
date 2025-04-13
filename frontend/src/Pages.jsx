@@ -37,31 +37,33 @@ function Pages() {
 
   return (
     <>
-      {token ? (
-        <>
-          <button className="btn btn-error" onClick={logout}>
+      <div className="mx-8 my-6">
+        {token ? (
+          <>
+            <button className="btn btn-error" onClick={logout}>
             Logout
-          </button>
-        </>
-      ) : (
-        <>
-          <Link to="/register">Register</Link>
+            </button>
+          </>
+        ) : (
+          <>
+            <Link to="/register">Register</Link>
           &nbsp;|&nbsp;
-          <Link to="/login">Login</Link>
-        </>
-      )}
-      <hr />
-      <Routes>
-        <Route
-          path="/register"
-          element={<Register token={token} successJob={successJob} />}
-        ></Route>
-        <Route
-          path="/login"
-          element={<Login token={token} successJob={successJob} />}
-        ></Route>
-        <Route path="/dashboard" element={<Dashboard />}></Route>
-      </Routes>
+            <Link to="/login">Login</Link>
+          </>
+        )}
+        <hr />
+        <Routes>
+          <Route
+            path="/register"
+            element={<Register token={token} successJob={successJob} />}
+          ></Route>
+          <Route
+            path="/login"
+            element={<Login token={token} successJob={successJob} />}
+          ></Route>
+          <Route path="/dashboard" element={<Dashboard token={token} />}></Route>
+        </Routes>
+      </div>
     </>
   );
 }

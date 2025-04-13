@@ -39,7 +39,9 @@ function Pages() {
     <>
       {token ? (
         <>
-          <button onClick={logout}>Logout</button>
+          <button className="btn btn-error" onClick={logout}>
+            Logout
+          </button>
         </>
       ) : (
         <>

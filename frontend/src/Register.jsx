@@ -4,14 +4,20 @@ import config from "../backend.config.json";
 import { useNavigate } from "react-router-dom";
 
 function Register({ successJob, token }) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [nameValid, setNameValid] = useState(true);
-  const [emailValid, setEmailValid] = useState(true);
-  const [passwordValid, setPasswordValid] = useState(true);
-  const [confirmPasswordValid, setConfirmPasswordValid] = useState(true);
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
+
+  const [errors, setErrors] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -20,105 +26,111 @@ function Register({ successJob, token }) {
     }
   }, [token, navigate]);
 
+  const validateField = (field, value) => {
+    switch (field) {
+    case "name":
+      return value.trim() ? "" : "Name is required";
+    case "email":
+      if (!value.trim()) return "Email is required";
+      if (!value.includes("@")) return "Email must contain '@'";
+      return "";
+    case "password":
+      return value.trim() ? "" : "Password is required";
+    case "confirmPassword":
+      if (!value.trim()) return "Confirm Password is required";
+      if (value !== form.password) return "Passwords do not match";
+      break;
+    default:
+      return "";
+    }
+  };
+
+  const handleChange = (field, value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleBlur = (field) => {
+    const errorMsg = validateField(field, form[field]);
+    setErrors((prev) => ({ ...prev, [field]: errorMsg }));
+  };
+
   const register = async () => {
     try {
       const response = await axios.post(
         `http://localhost:${config.BACKEND_PORT}/admin/auth/register`,
-        { name: name, email: email, password: password }
+        { name: form.name, email: form.email, password: form.password }
       );
       const token = response.data.token;
       successJob(token);
     } catch (error) {
-      alert("Error: " + error.response.data.error);
+      console.log("Error: " + error.response.data.error);
+      document.getElementById("register-error-modal")?.showModal();
     }
   };
+
+  const renderInput = (field, type, label, placeholder) => {
+    return (
+      <div className="form-control mb-4">
+        <label htmlFor={`register-${field}`} className="input">
+          <span className="label">{label}</span>
+          <input
+            id={`register-${field}`}
+            type={type}
+            placeholder={placeholder}
+            value={form[field]}
+            onChange={(e) => handleChange(field, e.target.value)}
+            onBlur={() => handleBlur(field)}
+          />
+        </label>
+        {errors[field] && (
+          <div className="text-sm text-error mt-1">{errors[field]}</div>
+        )}
+      </div>
+    );
+  };
+
+  const isFormValid =
+    Object.values(errors).every((err) => !err) &&
+    Object.values(form).every((field) => field.trim());
 
   return (
     <>
       <h1 className="text-3xl font-bold m-5">Register</h1>
-      <div className="form-control w-full max-w-md ml-5">
-        <label htmlFor="name" className="input">
-          <span className="label">Name</span>
-          <input
-            type="text"
-            name=""
-            id=""
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onBlur={(e) => {
-              !e.target.value ? setNameValid(false) : setNameValid(true);
-            }}
-          />
-        </label>
-        {!nameValid && (
-          <div className="text-sm text-error mt-1">Enter valid name</div>
-        )}
-
-        <label htmlFor="email" className="input">
-          <span className="label">Email</span>
-          <input
-            type="email"
-            name=""
-            id=""
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            onBlur={(e) => {
-              !e.target.value ? setEmailValid(false) : setEmailValid(true);
-            }}
-          />
-        </label>
-        {!emailValid && (
-          <div className="text-sm text-error mt-1">Enter valid email</div>
-        )}
-        <label htmlFor="password" className="input">
-          <span className="label">Password</span>
-          <input
-            type="password"
-            name=""
-            id=""
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            onBlur={(e) => {
-              !e.target.value
-                ? setPasswordValid(false)
-                : setPasswordValid(true);
-            }}
-          />
-        </label>
-        {!passwordValid && (
-          <div className="text-sm text-error mt-1">Enter valid password</div>
-        )}
-        <label htmlFor="confirmPassword" className="input">
-          <span className="label">Confirm Password</span>
-          <input
-            type="password"
-            name=""
-            id=""
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            onBlur={(e) => {
-              e.target.value !== password
-                ? setConfirmPasswordValid(false)
-                : setConfirmPasswordValid(true);
-            }}
-          />
-        </label>
-        {!confirmPasswordValid && (
-          <div className="text-sm text-error mt-1">Passwords do not match</div>
-        )}
+      <form 
+        className="w-full max-w-md ml-5" 
+        onSubmit={(e) => {
+          e.preventDefault();
+          register();
+        }}>
+        {renderInput("name", "text", "Name", "Clement")}
+        {renderInput("email", "email", "Email", "clement@email.com")}
+        {renderInput("password", "password", "Password", "")}
+        {renderInput("confirmPassword", "password", "Confirm Password", "")}
         <br />
         <button
+          type="submit"
           className="btn btn-primary"
-          onClick={register}
-          disabled={
-            !nameValid || !emailValid || !passwordValid || !confirmPasswordValid
-              ? "disabled"
-              : ""
-          }
+          disabled={!isFormValid}
         >
           Register
         </button>
-      </div>
+      </form>
+
+      {/* Error Modal */}
+      <dialog id="register-error-modal" className="modal">
+        <div className="modal-box">
+          <h3 className="font-bold text-lg text-error">Register Failed</h3>
+          <p className="py-4">Email address already registered. Please login instead.</p>
+          <div className="modal-action">
+            <form method="dialog">
+              <button className="btn" onClick={() => {
+                navigate("/login");
+              }}>Go to Login</button>
+              <button className="btn">Close</button>
+            </form>
+          </div>
+        </div>
+      </dialog>
     </>
   );
 }

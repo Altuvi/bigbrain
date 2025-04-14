@@ -5,24 +5,28 @@ import { Routes, Route, Link, useNavigate } from "react-router-dom";
 import Register from "./Register";
 import Login from "./Login";
 import Dashboard from "./Dashboard";
+import GameEditor from "./GameEditor";
 
 function Pages() {
   const [token, setToken] = useState(null);
+  const [email, setEmail] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
     setToken(localStorage.getItem("token"));
+    setEmail(email);
   }, []);
 
-  const successJob = (token) => {
+  const successJob = (token, email) => {
     localStorage.setItem("token", token);
     setToken(token);
+    setEmail(email);
     navigate("/dashboard");
   };
 
   const logout = async () => {
     try {
-      const response = await axios.post(
+      await axios.post(
         "http://localhost:5005/admin/auth/logout",
         {},
         { headers: { Authorization: `Bearer ${token}` } }
@@ -41,13 +45,13 @@ function Pages() {
         {token ? (
           <>
             <button className="btn btn-error" onClick={logout}>
-            Logout
+              Logout
             </button>
           </>
         ) : (
           <>
             <Link to="/register">Register</Link>
-          &nbsp;|&nbsp;
+            &nbsp;|&nbsp;
             <Link to="/login">Login</Link>
           </>
         )}
@@ -61,7 +65,11 @@ function Pages() {
             path="/login"
             element={<Login token={token} successJob={successJob} />}
           ></Route>
-          <Route path="/dashboard" element={<Dashboard token={token} />}></Route>
+          <Route
+            path="/dashboard"
+            element={<Dashboard token={token} email={email} />}
+          ></Route>
+          <Route path="/game/:gameId" element={<GameEditor />}></Route>
         </Routes>
       </div>
     </>

@@ -24,14 +24,14 @@ function Login({ successJob, token }) {
 
   const validateField = (field, value) => {
     switch (field) {
-    case "email":
-      if (!value.trim()) return "Email is required";
-      if (!value.includes("@")) return "Email must contain '@'";
-      return "";
-    case "password":
-      return value.trim() ? "" : "Password is required";
-    default:
-      return "";
+      case "email":
+        if (!value.trim()) return "Email is required";
+        if (!value.includes("@")) return "Email must contain '@'";
+        return "";
+      case "password":
+        return value.trim() ? "" : "Password is required";
+      default:
+        return "";
     }
   };
 
@@ -51,7 +51,7 @@ function Login({ successJob, token }) {
         { email: form.email, password: form.password }
       );
       const token = response.data.token;
-      successJob(token);
+      successJob(token, form.email);
     } catch (error) {
       console.log("Error: " + error.response.data.error);
       document.getElementById("login-error-modal")?.showModal();
@@ -76,10 +76,10 @@ function Login({ successJob, token }) {
           <div className="text-sm text-error mt-1">{errors[field]}</div>
         )}
       </div>
-    )
-  }
+    );
+  };
 
-  const isFormValid = 
+  const isFormValid =
     Object.values(errors).every((err) => !err) &&
     Object.values(form).every((field) => field.trim());
 
@@ -87,12 +87,13 @@ function Login({ successJob, token }) {
     <>
       <h1 className="text-3xl font-bold m-5">Login</h1>
 
-      <form 
-        className="w-full max-w-md ml-5" 
+      <form
+        className="w-full max-w-md ml-5"
         onSubmit={(e) => {
           e.preventDefault();
           login();
-        }}>
+        }}
+      >
         {renderInput("email", "email", "Email", "clement@email.com")}
         {renderInput("password", "password", "Password", "")}
         <br />

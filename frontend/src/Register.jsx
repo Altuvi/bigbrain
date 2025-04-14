@@ -28,20 +28,20 @@ function Register({ successJob, token }) {
 
   const validateField = (field, value) => {
     switch (field) {
-    case "name":
-      return value.trim() ? "" : "Name is required";
-    case "email":
-      if (!value.trim()) return "Email is required";
-      if (!value.includes("@")) return "Email must contain '@'";
-      return "";
-    case "password":
-      return value.trim() ? "" : "Password is required";
-    case "confirmPassword":
-      if (!value.trim()) return "Confirm Password is required";
-      if (value !== form.password) return "Passwords do not match";
-      break;
-    default:
-      return "";
+      case "name":
+        return value.trim() ? "" : "Name is required";
+      case "email":
+        if (!value.trim()) return "Email is required";
+        if (!value.includes("@")) return "Email must contain '@'";
+        return "";
+      case "password":
+        return value.trim() ? "" : "Password is required";
+      case "confirmPassword":
+        if (!value.trim()) return "Confirm Password is required";
+        if (value !== form.password) return "Passwords do not match";
+        break;
+      default:
+        return "";
     }
   };
 
@@ -61,7 +61,7 @@ function Register({ successJob, token }) {
         { name: form.name, email: form.email, password: form.password }
       );
       const token = response.data.token;
-      successJob(token);
+      successJob(token, form.email);
     } catch (error) {
       console.log("Error: " + error.response.data.error);
       document.getElementById("register-error-modal")?.showModal();
@@ -96,12 +96,13 @@ function Register({ successJob, token }) {
   return (
     <>
       <h1 className="text-3xl font-bold m-5">Register</h1>
-      <form 
-        className="w-full max-w-md ml-5" 
+      <form
+        className="w-full max-w-md ml-5"
         onSubmit={(e) => {
           e.preventDefault();
           register();
-        }}>
+        }}
+      >
         {renderInput("name", "text", "Name", "Clement")}
         {renderInput("email", "email", "Email", "clement@email.com")}
         {renderInput("password", "password", "Password", "")}
@@ -120,12 +121,19 @@ function Register({ successJob, token }) {
       <dialog id="register-error-modal" className="modal">
         <div className="modal-box">
           <h3 className="font-bold text-lg text-error">Register Failed</h3>
-          <p className="py-4">Email address already registered. Please login instead.</p>
+          <p className="py-4">
+            Email address already registered. Please login instead.
+          </p>
           <div className="modal-action">
             <form method="dialog">
-              <button className="btn" onClick={() => {
-                navigate("/login");
-              }}>Go to Login</button>
+              <button
+                className="btn"
+                onClick={() => {
+                  navigate("/login");
+                }}
+              >
+                Go to Login
+              </button>
               <button className="btn">Close</button>
             </form>
           </div>

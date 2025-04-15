@@ -95,6 +95,7 @@ function Dashboard({ token, email }) {
             <p id="total-duration">{gameDuration}</p>
             <div className="card-actions justify-end">
               <button
+                type="button"
                 className="btn"
                 onClick={() => {
                   navigate(`/game/${game.gameId}`);

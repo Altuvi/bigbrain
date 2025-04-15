@@ -14,12 +14,13 @@ function Pages() {
 
   useEffect(() => {
     setToken(localStorage.getItem("token"));
-    setEmail(email);
+    setEmail(localStorage.getItem("email"));
   }, []);
 
   const successJob = (token, email) => {
     localStorage.setItem("token", token);
     setToken(token);
+    localStorage.setItem("email", email);
     setEmail(email);
     navigate("/dashboard");
   };
@@ -33,6 +34,8 @@ function Pages() {
       );
       localStorage.removeItem("token", token);
       setToken(null);
+      localStorage.removeItem("email", email);
+      setEmail("");
       navigate("/login");
     } catch (error) {
       alert("Error: " + error.response.data.error);

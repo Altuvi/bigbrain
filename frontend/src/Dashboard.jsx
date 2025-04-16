@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { BACKEND_PORT } from "../backend.config.json";
 import { useNavigate } from "react-router-dom";
-// import { fileToDataUrl } from "../helpers.js";
 import { v4 as uuidv4 } from "uuid";
 
 function Dashboard({ token, email }) {
@@ -98,7 +97,7 @@ function Dashboard({ token, email }) {
                 type="button"
                 className="btn"
                 onClick={() => {
-                  navigate(`/game/${game.gameId}`);
+                  navigate(`/game/${game.id}`);
                 }}
               >
                 Edit Game

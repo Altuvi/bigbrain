@@ -19,11 +19,11 @@ function GameEditor() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       const gameData = response.data.games.find(
-        (game) => game.gameId === gameId
+        (game) => game.id === parseInt(gameId)
       );
       setGame(gameData);
     } catch (error) {
-      console.error("Error fetching game data:", error);
+      console.error("Error fetching game data:", error.response.data.error);
     }
   };
 

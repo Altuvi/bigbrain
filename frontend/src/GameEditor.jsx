@@ -31,6 +31,62 @@ function GameEditor() {
     fetchGame();
   }, [gameId]);
 
+  const renderAnswers = (answers, correctAnswers) => {
+    if (!answers || answers.length === 0) {
+      return <p>No answers available.</p>;
+    }
+
+    return answers.map((answerObj, index) => {
+      const isCorrect = correctAnswers.includes(answerObj.Answer);
+      const correctClasses = isCorrect
+        ? "bg-green-200 text-green-900 font-semibold dark:bg-green-800 dark:text-green-100"
+        : "bg-gray-100 dark:bg-gray-700";
+      return (
+        <li key={index} className={`py-1 px-2 rounded ${correctClasses}`}>
+          {answerObj.Answer}
+        </li>
+      );
+    });
+  };
+
+  const renderQuestions = () => {
+    if (!game || game.questions.length === 0) {
+      return <p>No questions available.</p>;
+    }
+
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 m-4">
+        {game.questions.map((question, index) => (
+          <div
+            key={index}
+            className="card bg-base-100 shadow-md border border-base-300"
+          >
+            <div className="card-body">
+              <h2 className="card-title">Question {index + 1}</h2>
+              <p>
+                <strong>Question:</strong> {question.question}
+              </p>
+              <p>
+                <strong>Duration:</strong> {question.duration} seconds
+              </p>
+              <div>
+                <strong>Answers:</strong>
+                <ul className="list bg-base-100 rounded-box shadow-md space-y-1">
+                  {renderAnswers(question.Answers, question.correctAnswers)}
+                </ul>
+              </div>
+              <div className="card-actions justify-end">
+                <button className="btn btn-sm dark:btn-warning">
+                  Edit Question
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
   return (
     <>
       <button
@@ -42,15 +98,21 @@ function GameEditor() {
       {!game ? (
         <p className="m-4">Loading game data...</p>
       ) : (
-        <>
-          <h1>Game Title: {game.title}</h1>
-          <h2>Game ID: {gameId}</h2>
-          <h2>Date Created: {new Date(game.dateCreated).toLocaleString()}</h2>
-          <h2>
-            {game.questions.length} Question
+        <div className="m-4">
+          <h1 className="text-2xl font-bold mb-2">Game Title: {game.title}</h1>
+          <p className="mb-1">
+            <strong>Game ID:</strong> {gameId}
+          </p>
+          <p className="mb-1">
+            <strong>Date Created:</strong>{" "}
+            {new Date(game.dateCreated).toLocaleString()}
+          </p>
+          <p className="mb-4">
+            <strong>{game.questions.length}</strong> Question
             {game.questions.length === 1 ? "" : "s"}
-          </h2>
-        </>
+          </p>
+          {renderQuestions()}
+        </div>
       )}
     </>
   );

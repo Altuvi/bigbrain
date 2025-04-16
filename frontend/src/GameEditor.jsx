@@ -31,6 +31,41 @@ function GameEditor() {
     fetchGame();
   }, [gameId]);
 
+  const deleteQuestion = async (questionIndex) => {
+    const updatedQuestions = game.questions.filter((_, index) => index !== questionIndex);
+    const updatedGame = { ...game, questions: updatedQuestions }; // Might not be correct
+    try {
+      await axios.put(
+        `http://localhost:${BACKEND_PORT}/admin/games/`,
+        updatedGame,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      fetchGame();
+    } catch (error) {
+      console.error("Error deleting question:", error.response.data.error);
+    }
+  }
+
+  const addQuestion = async () => {
+    const newQuestion = {
+      question: "New Question",
+      Answers: [],
+      correctAnswers: [],
+      duration: 30,
+    };
+    const updatedGame = { ...game, questions: [...game.questions, newQuestion] }; // Might not be correct
+    try {
+      await axios.put(
+        `http://localhost:${BACKEND_PORT}/admin/games/`,
+        updatedGame,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      fetchGame();
+    } catch (error) {
+      console.error("Error adding question:", error.response.data.error);
+    }
+  }
+
   const renderAnswers = (answers, correctAnswers) => {
     if (!answers || answers.length === 0) {
       return <p>No answers yet.</p>;
@@ -75,7 +110,7 @@ function GameEditor() {
                 <button className="btn btn-sm btn-warning dark:btn-warning">
                   Edit
                 </button>
-                <button className="btn btn-sm btn-error dark:btn-error">Delete</button>
+                <button className="btn btn-sm btn-error dark:btn-error" onClick={() => {deleteQuestion(index)}}>Delete</button>
               </div>
             </div>
           </div>
@@ -108,7 +143,7 @@ function GameEditor() {
             <strong>{game.questions.length}</strong> Question
             {game.questions.length === 1 ? "" : "s"}
           </p>
-          <button className="btn btn-soft btn-success mb-2">+ Add Question</button>
+          <button className="btn btn-soft btn-success mb-2" onClick={addQuestion}>+ Add Question</button>
           {renderQuestions()}
         </div>
       )}

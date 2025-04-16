@@ -47,7 +47,7 @@ function Pages() {
       <div className="mx-8 my-6">
         {token ? (
           <>
-            <button className="btn btn-error" onClick={logout}>
+            <button className="btn btn-soft btn-error" onClick={logout}>
               Logout
             </button>
           </>

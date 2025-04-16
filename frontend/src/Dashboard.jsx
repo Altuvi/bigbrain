@@ -83,7 +83,7 @@ function Dashboard({ token, email }) {
       const gameDuration = calcGameDuration(game.questions || []);
       return (
         <div
-          className="card lg:card-side bg-base-100 shadow-sm bg-primary text-primary-content w-96"
+          className="card lg:card-side bg-base-100 shadow-sm bg-primary text-primary-content w-full max-w-sm"
           key={game.id}
         >
           <div className="card-body">
@@ -121,7 +121,7 @@ function Dashboard({ token, email }) {
       >
         + Create Game
       </button>
-      <div className="grid h-56 grid-cols-3 content-start gap-4 justify-items-center-safe">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 justify-items-center">
         {renderGames()}
       </div>
 

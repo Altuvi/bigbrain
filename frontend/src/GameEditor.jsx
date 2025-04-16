@@ -10,7 +10,7 @@ function GameEditor() {
   const navigate = useNavigate();
 
   const token = localStorage.getItem("token");
-  const email = localStorage.getItem("email");
+  // const email = localStorage.getItem("email");
 
   const fetchGame = async () => {
     try {
@@ -33,7 +33,7 @@ function GameEditor() {
 
   const renderAnswers = (answers, correctAnswers) => {
     if (!answers || answers.length === 0) {
-      return <p>No answers available.</p>;
+      return <p>No answers yet.</p>;
     }
 
     return answers.map((answerObj, index) => {
@@ -50,10 +50,6 @@ function GameEditor() {
   };
 
   const renderQuestions = () => {
-    if (!game || game.questions.length === 0) {
-      return <p>No questions available.</p>;
-    }
-
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 m-4">
         {game.questions.map((question, index) => (
@@ -76,9 +72,10 @@ function GameEditor() {
                 </ul>
               </div>
               <div className="card-actions justify-end">
-                <button className="btn btn-sm dark:btn-warning">
-                  Edit Question
+                <button className="btn btn-sm btn-warning dark:btn-warning">
+                  Edit
                 </button>
+                <button className="btn btn-sm btn-error dark:btn-error">Delete</button>
               </div>
             </div>
           </div>
@@ -111,6 +108,7 @@ function GameEditor() {
             <strong>{game.questions.length}</strong> Question
             {game.questions.length === 1 ? "" : "s"}
           </p>
+          <button className="btn btn-soft btn-success mb-2">+ Add Question</button>
           {renderQuestions()}
         </div>
       )}

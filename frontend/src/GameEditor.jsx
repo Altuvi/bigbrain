@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 function GameEditor() {
   const { gameId } = useParams();
   const [game, setGame] = useState(null);
+  const [gameList, setGamesList] = useState([]);
   const navigate = useNavigate();
 
   const token = localStorage.getItem("token");
@@ -21,6 +22,7 @@ function GameEditor() {
       const gameData = response.data.games.find(
         (game) => game.id === parseInt(gameId)
       );
+      setGamesList(response.data.games);
       setGame(gameData);
     } catch (error) {
       console.error("Error fetching game data:", error.response.data.error);
@@ -31,13 +33,31 @@ function GameEditor() {
     fetchGame();
   }, [gameId]);
 
+  useEffect(() => {
+    console.log("Game update" , game);
+    setGamesList(gameList.map((g) =>
+      g.id === gameId ? game : g
+    ));
+  }, [game]);
+
+  useEffect(() => {
+    console.log("GameList updated:", gameList);
+  }, [gameList]);
+
+
   const deleteQuestion = async (questionIndex) => {
     const updatedQuestions = game.questions.filter((_, index) => index !== questionIndex);
-    const updatedGame = { ...game, questions: updatedQuestions }; // Might not be correct
+    const updatedGame = {...game, questions: updatedQuestions};
+    const updatedGameList = gameList.map(g => (parseInt(g.id) === parseInt(gameId) ? updatedGame : g));
+
+
+    // Add updated game to gamesList
+
+    console.log("GamesList", gameList); 
     try {
       await axios.put(
-        `http://localhost:${BACKEND_PORT}/admin/games/`,
-        updatedGame,
+        `http://localhost:${BACKEND_PORT}/admin/games`,
+        {games: updatedGameList},
         { headers: { Authorization: `Bearer ${token}` } }
       );
       fetchGame();
@@ -48,22 +68,30 @@ function GameEditor() {
 
   const addQuestion = async () => {
     const newQuestion = {
+      type: "Single-choice",
       question: "New Question",
       Answers: [],
       correctAnswers: [],
       duration: 30,
     };
-    const updatedGame = { ...game, questions: [...game.questions, newQuestion] }; // Might not be correct
+    const updatedGame = { ...game, questions: [...game.questions, newQuestion] };
+    console.log(updatedGame)
+    const updatedGameList = gameList.map(g => (parseInt(g.id) === parseInt(gameId) ? updatedGame : g));
+    console.log('gayn',updatedGameList)
     try {
       await axios.put(
         `http://localhost:${BACKEND_PORT}/admin/games/`,
-        updatedGame,
+        {games: updatedGameList},
         { headers: { Authorization: `Bearer ${token}` } }
       );
       fetchGame();
     } catch (error) {
       console.error("Error adding question:", error.response.data.error);
     }
+  }
+
+  const editQuestion = async () => {
+    
   }
 
   const renderAnswers = (answers, correctAnswers) => {
@@ -96,6 +124,9 @@ function GameEditor() {
               <h2 className="card-title">Question {index + 1}</h2>
               <p>
                 <strong>Question:</strong> {question.question}
+              </p>
+              <p>
+                <strong>Type:</strong> {question.type}
               </p>
               <p>
                 <strong>Duration:</strong> {question.duration} seconds

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { BACKEND_PORT } from "../backend.config.json";
 import { useNavigate } from "react-router-dom";
-import { v4 as uuidv4 } from "uuid";
 
 function Dashboard({ token, email }) {
   const [gamesList, setGamesList] = useState([]);
@@ -43,7 +42,6 @@ function Dashboard({ token, email }) {
 
   const handleCreateGame = () => {
     const newGame = {
-      gameId: uuidv4(),
       title: newGameTitle,
       owner: email,
       dateCreated: Date.now(),
@@ -74,6 +72,8 @@ function Dashboard({ token, email }) {
     return formatDuration(totalDuration);
   };
 
+  const handleStartGame = () => {};
+
   const renderGames = () => {
     const sortedGames = [...gamesList].sort(
       (gameX, gameY) => gameY.dateCreated - gameX.dateCreated
@@ -95,12 +95,19 @@ function Dashboard({ token, email }) {
             <div className="card-actions justify-end">
               <button
                 type="button"
-                className="btn"
+                className="btn btn-soft btn-warning"
                 onClick={() => {
                   navigate(`/game/${game.id}`);
                 }}
               >
                 Edit Game
+              </button>
+              <button
+                type="button"
+                className="btn btn-soft btn-accent"
+                onClick={handleStartGame}
+              >
+                Start Game
               </button>
             </div>
           </div>

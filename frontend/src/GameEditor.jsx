@@ -19,9 +19,7 @@ function GameEditor() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       const allGames = response.data.games;
-      const currentGame = allGames.find(
-        (g) => g.id === parseInt(gameId)
-      );
+      const currentGame = allGames.find((g) => g.id === parseInt(gameId));
       setGamesList(allGames); // Store the full list
       setGame(currentGame); // Store the specific game being edited
     } catch (error) {
@@ -70,6 +68,8 @@ function GameEditor() {
       Answers: [],
       correctAnswers: [],
       duration: 30,
+      points: 10,
+      media: { image: "", youtube: "" },
     };
     const updatedGame = {
       ...game,
@@ -109,7 +109,13 @@ function GameEditor() {
   };
 
   const renderQuestions = () => {
-    if (!game || !game.questions) return <p>No questions yet. Click on + Add Question button to create a new questions!</p>;
+    if (!game || !game.questions)
+      return (
+        <p>
+          No questions yet. Click on + Add Question button to create a new
+          questions!
+        </p>
+      );
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 m-4">
         {game.questions.map((question, index) => (

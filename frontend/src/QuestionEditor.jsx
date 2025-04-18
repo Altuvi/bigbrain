@@ -14,8 +14,8 @@ function QuestionEditor() {
     question: "New Question",
     duration: 30,
     points: 10,
-    media: {image: "", youtube: ""},
-    Answers: [{Answer: ""}, {Answer: ""}],
+    media: { image: "", youtube: "" },
+    Answers: [{ Answer: "" }, { Answer: "" }],
     correctAnswers: []
   });
   const navigate = useNavigate();
@@ -30,9 +30,7 @@ function QuestionEditor() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       const allGames = response.data.games;
-      const currentGame = allGames.find(
-        (g) => g.id === parseInt(gameId)
-      );
+      const currentGame = allGames.find((g) => g.id === parseInt(gameId));
       const currentQuestion = currentGame.questions.find(
         (q) => q.id === parseInt(questionId)
       );
@@ -52,7 +50,7 @@ function QuestionEditor() {
     const updatedAnswers = [...questionData.Answers];
     updatedAnswers[index].Answer = value;
     setQuestionData({ ...questionData, Answers: updatedAnswers });
-  }
+  };
 
   const toggleCorrectAnswer = (answer) => {
     const isCorrect = questionData.correctAnswers.includes(answer);
@@ -64,18 +62,23 @@ function QuestionEditor() {
   };
 
   const addAnswer = () => {
+    if ((questionData.type === "Judgement" && questionData.Answers.length >= 2) || questionData.Answers.length >= 6)
+      return;
+
     if (questionData.Answers.length < 6) {
       setQuestionData({
         ...questionData,
         Answers: [...questionData.Answers, { Answer: "" }],
       });
     }
-  }
+  };
 
   const removeAnswer = (index) => {
     if (questionData.Answers.length > 2) {
       const updatedAnswers = questionData.Answers.filter((_, i) => i !== index);
-      const updatedCorrect = questionData.correctAnswers.filter(a => a !== questionData.Answers[index].Answer);
+      const updatedCorrect = questionData.correctAnswers.filter(
+        (a) => a !== questionData.Answers[index].Answer
+      );
 
       setQuestionData({
         ...questionData,
@@ -83,14 +86,47 @@ function QuestionEditor() {
         correctAnswers: updatedCorrect,
       });
     }
-  }
+  };
 
-  const renderAnswersForm = () => {
-
-    return (
-      {questionData.Answers.map((answerObj, index) => ()}
-    )
-  }
+  const renderAnswersForm = () => (
+    <div>
+      <label className="label font-semibold mb-2">Answers (2–6):</label>
+      {questionData.Answers.map((answerObj, index) => (
+        <div key={index} className="flex items-center gap-2 mb-2">
+          <input
+            type="text"
+            className="input input-bordered flex-1"
+            placeholder={`Answer ${index + 1}`}
+            value={answerObj.Answer}
+            onChange={(e) => updateAnswer(index, e.target.value)}
+          />
+          <input
+            type={questionData.type === "Multiple-choice" ? "checkbox" : "radio"}
+            name="correctAnswer"
+            className="checkbox"
+            checked={questionData.correctAnswers.includes(answerObj.Answer)}
+            onChange={() => toggleCorrectAnswer(answerObj.Answer)}
+          />
+          {questionData.Answers.length > 2 && (
+            <button
+              className="btn btn-xs btn-error"
+              onClick={() => removeAnswer(index)}
+            >
+              ✕
+            </button>
+          )}
+        </div>
+      ))}
+      {questionData.Answers.length < 6 &&
+        !(
+          questionData.type === "Judgement" && questionData.Answers.length >= 2
+        ) && (
+        <button className="btn btn-sm btn-accent mt-2" onClick={addAnswer}>
+            + Add Answer
+        </button>
+      )}
+    </div>
+  );
 
   const handleSubmit = () => {
     // TODO: Send updated question data to backend
@@ -114,10 +150,18 @@ function QuestionEditor() {
             <option>Judgement</option>
           </select>
         </div>
-            
+
         <div id="edit-question-text" className="form-control flex gap-2">
           <label className="label font-semibold">Question Text:</label>
-          <textarea name="question-text" id="question-text" className="textarea textarea-bordered" value={questionData.question} onChange={(e) => setQuestionData({ ...questionData, question: e.target.value })}>
+          <textarea
+            name="question-text"
+            id="question-text"
+            className="textarea textarea-bordered"
+            value={questionData.question}
+            onChange={(e) =>
+              setQuestionData({ ...questionData, question: e.target.value })
+            }
+          >
             {questionData.question}
           </textarea>
         </div>
@@ -129,7 +173,10 @@ function QuestionEditor() {
             className="input input-bordered"
             value={questionData.duration}
             onChange={(e) =>
-              setQuestionData({ ...questionData, duration: parseInt(e.target.value) })
+              setQuestionData({
+                ...questionData,
+                duration: parseInt(e.target.value),
+              })
             }
           />
         </div>
@@ -140,7 +187,10 @@ function QuestionEditor() {
             className="input input-bordered"
             value={questionData.points}
             onChange={(e) =>
-              setQuestionData({ ...questionData, points: parseInt(e.target.value) })
+              setQuestionData({
+                ...questionData,
+                points: parseInt(e.target.value),
+              })
             }
           />
         </div>
@@ -175,16 +225,10 @@ function QuestionEditor() {
           />
         </div>
 
-        <div className="form-control flex gap-2">
-          <label htmlFor="edit-answers" className="label font-semibold">Answers (2-6):</label>
-          <br />
-          {renderAnswersForm()} 
-        </div>
-        
-        
+        {renderAnswersForm()}
       </>
-    )
-  }
+    );
+  };
 
   return (
     <>
@@ -194,16 +238,16 @@ function QuestionEditor() {
       >
         ← Back to Game Editor
       </button>
-      
+
       <div className="m-4">
         <h1 className="text-2xl font-bold mb-2">Edit Game</h1>
-        <div className="flex flex-col gap-4">
-          {renderQuestionForm()}
-        </div>
-        <button className="btn btn-success mt-4" onClick={handleSubmit}>Save Changes</button>
+        <div className="flex flex-col gap-4">{renderQuestionForm()}</div>
+        <button className="btn btn-primary mt-4" onClick={handleSubmit}>
+          Save Changes
+        </button>
       </div>
     </>
-  )
+  );
 }
 
 export default QuestionEditor;

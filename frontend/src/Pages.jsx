@@ -6,6 +6,7 @@ import Register from "./Register";
 import Login from "./Login";
 import Dashboard from "./Dashboard";
 import GameEditor from "./GameEditor";
+import QuestionEditor from "./QuestionEditor";
 
 function Pages() {
   const [token, setToken] = useState(null);
@@ -73,6 +74,10 @@ function Pages() {
             element={<Dashboard token={token} email={email} />}
           ></Route>
           <Route path="/game/:gameId" element={<GameEditor />}></Route>
+          <Route
+            path="/game/:gameId/question/:questionId"
+            element={<QuestionEditor />}
+          ></Route>
         </Routes>
       </div>
     </>

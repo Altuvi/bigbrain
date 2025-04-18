@@ -34,37 +34,33 @@ function GameEditor() {
   }, [gameId]);
 
   useEffect(() => {
-    console.log("Game update" , game);
-    setGamesList(gameList.map((g) =>
-      g.id === gameId ? game : g
-    ));
+    setGamesList(
+      gameList.map((g) => (parseInt(g.id) === parseInt(gameId) ? game : g))
+    );
   }, [game]);
 
-  useEffect(() => {
-    console.log("GameList updated:", gameList);
-  }, [gameList]);
-
-
   const deleteQuestion = async (questionIndex) => {
-    const updatedQuestions = game.questions.filter((_, index) => index !== questionIndex);
-    const updatedGame = {...game, questions: updatedQuestions};
-    const updatedGameList = gameList.map(g => (parseInt(g.id) === parseInt(gameId) ? updatedGame : g));
-
+    const updatedQuestions = game.questions.filter(
+      (_, index) => index !== questionIndex
+    );
+    const updatedGame = { ...game, questions: updatedQuestions };
 
     // Add updated game to gamesList
+    const updatedGameList = gameList.map((g) =>
+      parseInt(g.id) === parseInt(gameId) ? updatedGame : g
+    );
 
-    console.log("GamesList", gameList); 
     try {
       await axios.put(
         `http://localhost:${BACKEND_PORT}/admin/games`,
-        {games: updatedGameList},
+        { games: updatedGameList },
         { headers: { Authorization: `Bearer ${token}` } }
       );
       fetchGame();
     } catch (error) {
       console.error("Error deleting question:", error.response.data.error);
     }
-  }
+  };
 
   const addQuestion = async () => {
     const newQuestion = {
@@ -74,25 +70,24 @@ function GameEditor() {
       correctAnswers: [],
       duration: 30,
     };
-    const updatedGame = { ...game, questions: [...game.questions, newQuestion] };
-    console.log(updatedGame)
-    const updatedGameList = gameList.map(g => (parseInt(g.id) === parseInt(gameId) ? updatedGame : g));
-    console.log('gayn',updatedGameList)
+    const updatedGame = {
+      ...game,
+      questions: [...game.questions, newQuestion],
+    };
+    const updatedGameList = gameList.map((g) =>
+      parseInt(g.id) === parseInt(gameId) ? updatedGame : g
+    );
     try {
       await axios.put(
         `http://localhost:${BACKEND_PORT}/admin/games/`,
-        {games: updatedGameList},
+        { games: updatedGameList },
         { headers: { Authorization: `Bearer ${token}` } }
       );
       fetchGame();
     } catch (error) {
       console.error("Error adding question:", error.response.data.error);
     }
-  }
-
-  const editQuestion = async () => {
-    
-  }
+  };
 
   const renderAnswers = (answers, correctAnswers) => {
     if (!answers || answers.length === 0) {
@@ -138,10 +133,22 @@ function GameEditor() {
                 </ul>
               </div>
               <div className="card-actions justify-end">
-                <button className="btn btn-sm btn-warning dark:btn-warning">
+                <button
+                  className="btn btn-sm btn-warning dark:btn-warning"
+                  onClick={() => {
+                    navigate(`/game/${gameId}/question/${index}`);
+                  }}
+                >
                   Edit
                 </button>
-                <button className="btn btn-sm btn-error dark:btn-error" onClick={() => {deleteQuestion(index)}}>Delete</button>
+                <button
+                  className="btn btn-sm btn-error dark:btn-error"
+                  onClick={() => {
+                    deleteQuestion(index);
+                  }}
+                >
+                  Delete
+                </button>
               </div>
             </div>
           </div>
@@ -174,7 +181,12 @@ function GameEditor() {
             <strong>{game.questions.length}</strong> Question
             {game.questions.length === 1 ? "" : "s"}
           </p>
-          <button className="btn btn-soft btn-success mb-2" onClick={addQuestion}>+ Add Question</button>
+          <button
+            className="btn btn-soft btn-success mb-2"
+            onClick={addQuestion}
+          >
+            + Add Question
+          </button>
           {renderQuestions()}
         </div>
       )}

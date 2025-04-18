@@ -4,6 +4,8 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { BACKEND_PORT } from "../backend.config.json";
 
+import AnswerField from "./components/AnswerField";
+
 function QuestionEditor() {
   const { gameId, questionId } = useParams();
   const [game, setGame] = useState(null);
@@ -16,7 +18,7 @@ function QuestionEditor() {
     points: 10,
     media: { image: "", youtube: "" },
     Answers: [{ Answer: "" }, { Answer: "" }],
-    correctAnswers: []
+    correctAnswers: [],
   });
   const navigate = useNavigate();
 
@@ -46,6 +48,34 @@ function QuestionEditor() {
     fetchQuestion();
   }, [gameId, questionId]);
 
+  useEffect(() => {
+    if (questionData.type === "Judgement") {
+      setQuestionData({
+        ...questionData,
+        Answers: [{ Answer: "True" }, { Answer: "False" }],
+        correctAnswers: [],
+      });
+    }
+
+    if (questionData.type === "Single-choice") {
+      if (questionData.correctAnswers.length > 1) {
+        setQuestionData({
+          ...questionData,
+          correctAnswers: questionData.correctAnswers.slice(0, 1),
+        });
+      }
+    }
+  }, [questionData.type]);
+
+  useEffect(() => {
+    if (questionData.Answers.length === 0) {
+      setQuestionData((prev) => ({
+        ...prev,
+        Answers: [{ Answer: "" }, { Answer: "" }],
+      }));
+    }
+  }, [questionData.Answers]);
+
   const updateAnswer = (index, value) => {
     const updatedAnswers = [...questionData.Answers];
     updatedAnswers[index].Answer = value;
@@ -53,16 +83,26 @@ function QuestionEditor() {
   };
 
   const toggleCorrectAnswer = (answer) => {
+    if (!answer.trim()) return;
     const isCorrect = questionData.correctAnswers.includes(answer);
-    const updatedCorrectAnswers = isCorrect
-      ? questionData.correctAnswers.filter((a) => a !== answer)
-      : [...questionData.correctAnswers, answer];
+
+    let updatedCorrectAnswers;
+    if (questionData.type === "Multiple-choice") {
+      updatedCorrectAnswers = isCorrect
+        ? questionData.correctAnswers.filter((a) => a !== answer)
+        : [...questionData.correctAnswers, answer];
+    } else {
+      updatedCorrectAnswers = isCorrect ? [] : [answer];
+    }
 
     setQuestionData({ ...questionData, correctAnswers: updatedCorrectAnswers });
   };
 
   const addAnswer = () => {
-    if ((questionData.type === "Judgement" && questionData.Answers.length >= 2) || questionData.Answers.length >= 6)
+    if (
+      (questionData.type === "Judgement" && questionData.Answers.length >= 2) ||
+      questionData.Answers.length >= 6
+    )
       return;
 
     if (questionData.Answers.length < 6) {
@@ -92,45 +132,54 @@ function QuestionEditor() {
     <div>
       <label className="label font-semibold mb-2">Answers (2–6):</label>
       {questionData.Answers.map((answerObj, index) => (
-        <div key={index} className="flex items-center gap-2 mb-2">
-          <input
-            type="text"
-            className="input input-bordered flex-1"
-            placeholder={`Answer ${index + 1}`}
-            value={answerObj.Answer}
-            onChange={(e) => updateAnswer(index, e.target.value)}
-          />
-          <input
-            type={questionData.type === "Multiple-choice" ? "checkbox" : "radio"}
-            name="correctAnswer"
-            className="checkbox"
-            checked={questionData.correctAnswers.includes(answerObj.Answer)}
-            onChange={() => toggleCorrectAnswer(answerObj.Answer)}
-          />
-          {questionData.Answers.length > 2 && (
-            <button
-              className="btn btn-xs btn-error"
-              onClick={() => removeAnswer(index)}
-            >
-              ✕
-            </button>
-          )}
-        </div>
+        <AnswerField
+          key={index}
+          index={index}
+          name={`correctAnswer-${questionData.id}`}
+          answer={answerObj.Answer}
+          isCorrect={questionData.correctAnswers.includes(answerObj.Answer)}
+          type={questionData.type}
+          onChange={updateAnswer}
+          onToggleCorrect={toggleCorrectAnswer}
+          onRemove={removeAnswer}
+          disableRemove={questionData.Answers.length <= 2}
+        />
       ))}
       {questionData.Answers.length < 6 &&
         !(
           questionData.type === "Judgement" && questionData.Answers.length >= 2
         ) && (
-        <button className="btn btn-sm btn-accent mt-2" onClick={addAnswer}>
+          <button className="btn btn-sm btn-accent mt-2" onClick={addAnswer}>
             + Add Answer
-        </button>
-      )}
+          </button>
+        )}
     </div>
   );
 
+  const isFormValid = questionData.Answers.every((a) => a.Answer.trim());
+
   const handleSubmit = () => {
-    // TODO: Send updated question data to backend
-    console.log("Submitting", questionData);
+    const updatedGame = {
+      ...game,
+      questions: game.questions.map((q) =>
+        parseInt(q.id) === parseInt(questionData.id) ? questionData : q
+      ),
+    };
+
+    const updatedGamesList = gameList.map((g) =>
+      parseInt(g.id) === parseInt(gameId) ? updatedGame : g
+    );
+
+    try {
+      axios.put(
+        `http://localhost:${BACKEND_PORT}/admin/games/`,
+        { games: updatedGamesList },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      navigate(`/game/${gameId}`);
+    } catch (error) {
+      console.error("Error updating question:", error.response.data.error);
+    }
   };
 
   const renderQuestionForm = () => {
@@ -144,6 +193,7 @@ function QuestionEditor() {
             onChange={(e) =>
               setQuestionData({ ...questionData, type: e.target.value })
             }
+            required
           >
             <option>Single-choice</option>
             <option>Multiple-choice</option>
@@ -161,6 +211,7 @@ function QuestionEditor() {
             onChange={(e) =>
               setQuestionData({ ...questionData, question: e.target.value })
             }
+            required
           >
             {questionData.question}
           </textarea>
@@ -178,6 +229,7 @@ function QuestionEditor() {
                 duration: parseInt(e.target.value),
               })
             }
+            required
           />
         </div>
         <div className="form-control flex gap-2">
@@ -192,6 +244,7 @@ function QuestionEditor() {
                 points: parseInt(e.target.value),
               })
             }
+            required
           />
         </div>
 
@@ -200,7 +253,7 @@ function QuestionEditor() {
           <input
             type="url"
             className="input input-bordered"
-            value={questionData.media.url}
+            value={questionData.media.youtube}
             onChange={(e) =>
               setQuestionData({
                 ...questionData,
@@ -242,7 +295,11 @@ function QuestionEditor() {
       <div className="m-4">
         <h1 className="text-2xl font-bold mb-2">Edit Game</h1>
         <div className="flex flex-col gap-4">{renderQuestionForm()}</div>
-        <button className="btn btn-primary mt-4" onClick={handleSubmit}>
+        <button
+          className="btn btn-primary mt-4"
+          onClick={handleSubmit}
+          disabled={!isFormValid}
+        >
           Save Changes
         </button>
       </div>

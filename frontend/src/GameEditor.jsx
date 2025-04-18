@@ -11,7 +11,6 @@ function GameEditor() {
   const navigate = useNavigate();
 
   const token = localStorage.getItem("token");
-  // const email = localStorage.getItem("email");
 
   const fetchGame = async () => {
     try {
@@ -19,11 +18,12 @@ function GameEditor() {
         `http://localhost:${BACKEND_PORT}/admin/games/`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      const gameData = response.data.games.find(
-        (game) => game.id === parseInt(gameId)
+      const allGames = response.data.games;
+      const currentGame = allGames.find(
+        (g) => g.id === parseInt(gameId)
       );
-      setGamesList(response.data.games);
-      setGame(gameData);
+      setGamesList(allGames); // Store the full list
+      setGame(currentGame); // Store the specific game being edited
     } catch (error) {
       console.error("Error fetching game data:", error.response.data.error);
     }
@@ -33,11 +33,11 @@ function GameEditor() {
     fetchGame();
   }, [gameId]);
 
-  useEffect(() => {
-    setGamesList(
-      gameList.map((g) => (parseInt(g.id) === parseInt(gameId) ? game : g))
-    );
-  }, [game]);
+  // useEffect(() => {
+  //   setGamesList(
+  //     gameList.map((g) => (parseInt(g.id) === parseInt(gameId) ? game : g))
+  //   );
+  // }, [game]);
 
   const deleteQuestion = async (questionIndex) => {
     const updatedQuestions = game.questions.filter(
@@ -56,7 +56,7 @@ function GameEditor() {
         { games: updatedGameList },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      fetchGame();
+      await fetchGame();
     } catch (error) {
       console.error("Error deleting question:", error.response.data.error);
     }
@@ -64,6 +64,7 @@ function GameEditor() {
 
   const addQuestion = async () => {
     const newQuestion = {
+      id: Date.now(),
       type: "Single-choice",
       question: "New Question",
       Answers: [],
@@ -83,7 +84,7 @@ function GameEditor() {
         { games: updatedGameList },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      fetchGame();
+      await fetchGame();
     } catch (error) {
       console.error("Error adding question:", error.response.data.error);
     }
@@ -108,11 +109,12 @@ function GameEditor() {
   };
 
   const renderQuestions = () => {
+    if (!game || !game.questions) return <p>No questions yet. Click on + Add Question button to create a new questions!</p>;
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 m-4">
         {game.questions.map((question, index) => (
           <div
-            key={index}
+            key={question.id}
             className="card bg-base-100 shadow-md border border-base-300"
           >
             <div className="card-body">
@@ -126,6 +128,9 @@ function GameEditor() {
               <p>
                 <strong>Duration:</strong> {question.duration} seconds
               </p>
+              <p>
+                <strong>Points:</strong> {question.points}
+              </p>
               <div>
                 <strong>Answers:</strong>
                 <ul className="list bg-base-100 rounded-box shadow-md space-y-1">
@@ -136,7 +141,7 @@ function GameEditor() {
                 <button
                   className="btn btn-sm btn-warning dark:btn-warning"
                   onClick={() => {
-                    navigate(`/game/${gameId}/question/${index}`);
+                    navigate(`/game/${gameId}/question/${question.id}`);
                   }}
                 >
                   Edit

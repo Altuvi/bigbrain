@@ -149,10 +149,10 @@ function QuestionEditor() {
         !(
           questionData.type === "Judgement" && questionData.Answers.length >= 2
         ) && (
-          <button className="btn btn-sm btn-accent mt-2" onClick={addAnswer}>
-            + Add Answer
-          </button>
-        )}
+        <button className="btn btn-sm btn-accent mt-2" onClick={addAnswer}>
+          + Add Answer
+        </button>
+      )}
     </div>
   );
 

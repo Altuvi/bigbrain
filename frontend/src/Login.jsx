@@ -24,14 +24,14 @@ function Login({ successJob, token }) {
 
   const validateField = (field, value) => {
     switch (field) {
-      case "email":
-        if (!value.trim()) return "Email is required";
-        if (!value.includes("@")) return "Email must contain '@'";
-        return "";
-      case "password":
-        return value.trim() ? "" : "Password is required";
-      default:
-        return "";
+    case "email":
+      if (!value.trim()) return "Email is required";
+      if (!value.includes("@")) return "Email must contain '@'";
+      return "";
+    case "password":
+      return value.trim() ? "" : "Password is required";
+    default:
+      return "";
     }
   };
 

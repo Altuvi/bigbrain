@@ -28,20 +28,20 @@ function Register({ successJob, token }) {
 
   const validateField = (field, value) => {
     switch (field) {
-      case "name":
-        return value.trim() ? "" : "Name is required";
-      case "email":
-        if (!value.trim()) return "Email is required";
-        if (!value.includes("@")) return "Email must contain '@'";
-        return "";
-      case "password":
-        return value.trim() ? "" : "Password is required";
-      case "confirmPassword":
-        if (!value.trim()) return "Confirm Password is required";
-        if (value !== form.password) return "Passwords do not match";
-        break;
-      default:
-        return "";
+    case "name":
+      return value.trim() ? "" : "Name is required";
+    case "email":
+      if (!value.trim()) return "Email is required";
+      if (!value.includes("@")) return "Email must contain '@'";
+      return "";
+    case "password":
+      return value.trim() ? "" : "Password is required";
+    case "confirmPassword":
+      if (!value.trim()) return "Confirm Password is required";
+      if (value !== form.password) return "Passwords do not match";
+      break;
+    default:
+      return "";
     }
   };
 

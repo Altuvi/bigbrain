@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 
 import SessionModal from "./components/SessionModal";
 import { useGameSession } from "./hooks/useGameSession";
+import StopSessionModal from "./components/StopSessionModal";
 
 function Dashboard({ token, email }) {
   const [gamesList, setGamesList] = useState([]);
@@ -12,24 +13,28 @@ function Dashboard({ token, email }) {
   const {gameSession, setGameSession} = useGameSession(); 
   const [currentSessionId, setCurrentSessionId] = useState(null);
   const [showSessionModal, setShowSessionModal] = useState(false);
-  const [sessionStatus, setSessionStatus] = useState({});
+  const [sessionInfo, setSessionInfo] = useState({});
+  const [showStopModal, setShowStopModal] = useState(false);
+  const [sessionToStop, setSessionToStop] = useState(null);
+
 
   const navigate = useNavigate();
 
   useEffect(() => {
     if (token) {
       getGames();
-      // getSessionStatus();
     }
   }, [token]);
 
   useEffect(() => {
     // console.log("Game session updated:", gameSession);
     const interval = setInterval(() => {
-      Object.values(gameSession).forEach(({ sessionId }) => {
-        if (sessionId) {
-          getSessionStatus(sessionId);
+      Object.values(gameSession).forEach((session) => {
+        if (session && session.sessionId) {
+          getSessionInfo(session.sessionId);
           // console.log("Session status updated:", sessionStatus);
+        } else {
+          return;
         }
       });
     }, 5000); // every 5 seconds
@@ -95,16 +100,16 @@ function Dashboard({ token, email }) {
     return formatDuration(totalDuration);
   };
 
-  const getSessionStatus = async (sessionId) => {
+  const getSessionInfo = async (sessionId) => {
     try {
       const response = await axios.get(
         `http://localhost:${BACKEND_PORT}/admin/session/${sessionId}/status`,
         { headers: { Authorization: `Bearer ${token}` } }
       )
       const status = response.data.results;
-      setSessionStatus((prev) => ({ ...prev, [sessionId]: status }));
+      setSessionInfo((prev) => ({ ...prev, [sessionId]: status }));
     } catch (error) {
-      console.error("Error fetching session status:", error.response.data.error);
+      console.error("Error fetching session info:", error.response.data.error);
     }
   }
 
@@ -123,29 +128,41 @@ function Dashboard({ token, email }) {
       setCurrentSessionId(sessionId);
       setShowSessionModal(true);
 
-      getSessionStatus(sessionId);
+      getSessionInfo(sessionId);
 
     } catch (error) {
       console.error("Error starting game:", error.response.data.error);
     }
   };
 
-  const handleStopGame = async (gameId) => {
+  const stopGameSession = async (gameId) => {
     const sessionId = gameSession[gameId]?.sessionId;
     if (!sessionId) {
       console.error("No active session found for this game.");
       return;
     }
     try {
-      await axios.post(
+      const response = await axios.post(
         `http://localhost:${BACKEND_PORT}/admin/game/${gameId}/mutate`,
         { mutationType: "END" },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      setGameSession((prev) => ({ ...prev, [gameId]: null }));
-      setCurrentSessionId(null);
+      const sessionId = response.data.data.sessionId;
+      const sessionStatus = response.data.data.status;
+      setGameSession((prev) => ({
+        ...prev,
+        [gameId]: {
+          ...prev[gameId],
+          sessionStatus: sessionStatus,
+        },
+      }));
+      setCurrentSessionId(sessionId);
       setShowSessionModal(false);
-    }
+
+      
+    } catch (error) {
+      console.error("Error stopping game:", error.response.data.error);
+    } 
   }
 
   const renderGames = () => {
@@ -189,7 +206,10 @@ function Dashboard({ token, email }) {
                 <button
                   type="button"
                   className="btn btn-soft btn-error"
-                  onClick={() => handleStopGame(game.id)}
+                  onClick={() => {
+                    setSessionToStop(session.sessionId);
+                    setShowStopModal(true);
+                  }}
                 >
                   Stop Game
                 </button>
@@ -274,6 +294,37 @@ function Dashboard({ token, email }) {
           }}
         />
       )}
+
+      {/* Stop Session Modal */}
+      {showStopModal && sessionToStop && (
+        <StopSessionModal
+          sessionId={sessionToStop}
+          onClose={() => {
+            setShowStopModal(false);
+            setSessionToStop(null);
+          }}
+          onStopAndView={async (sessionId) => {
+            const gameId = Object.keys(gameSession).find(
+              (gid) => gameSession[gid].sessionId === sessionId
+            );
+            await stopGameSession(gameId);
+            setShowStopModal(false);
+            setSessionToStop(null);
+            navigate(`/session/${sessionId}`);
+            
+          }}
+          onStopOnly={async (sessionId) => {
+            const gameId = Object.keys(gameSession).find(
+              (gid) => gameSession[gid].sessionId === sessionId
+            );
+            await stopGameSession(gameId);
+            setShowStopModal(false);
+            setSessionToStop(null);
+          }}
+        />
+      
+      )}
+
     </>
   );
 }

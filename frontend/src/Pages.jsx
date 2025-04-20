@@ -7,6 +7,7 @@ import Login from "./Login";
 import Dashboard from "./Dashboard";
 import GameEditor from "./GameEditor";
 import QuestionEditor from "./QuestionEditor";
+import LiveSession from "./LiveSession";
 
 function Pages() {
   const [token, setToken] = useState(null);
@@ -78,6 +79,7 @@ function Pages() {
             path="/game/:gameId/question/:questionId"
             element={<QuestionEditor />}
           ></Route>
+          <Route path="/session/:sessionId" element={<LiveSession />}></Route>
         </Routes>
       </div>
     </>

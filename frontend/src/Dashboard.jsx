@@ -38,7 +38,7 @@ function Dashboard({ token, email }) {
         }
       });
     }, 5000); // every 5 seconds
-    // console.log("Session status updated:", sessionStatus);
+    // console.log("Session status updated:", sessionInfo);
     return () => clearInterval(interval); // cleanup on unmount
   }, [gameSession]);
 
@@ -192,16 +192,29 @@ function Dashboard({ token, email }) {
             )}
 
             <div className="card-actions justify-end">
-              <button
-                type="button"
-                className="btn btn-soft btn-warning"
-                onClick={() => {
-                  navigate(`/game/${game.id}`);
-                }}
-                disabled={sessionActive}
-              >
+              {sessionActive ? (
+                <button
+                  type="button"
+                  className="btn btn-soft btn-info"
+                  onClick={() => {
+                    navigate(`/session/${session.sessionId}`);
+                  }}
+                >
+                  View Session
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-soft btn-warning"
+                  onClick={() => {
+                    navigate(`/game/${game.id}`);
+                  }}
+                  disabled={sessionActive}
+                >
                 Edit Game
-              </button>
+                </button>
+              )}
+              
               {sessionActive ? (
                 <button
                   type="button"

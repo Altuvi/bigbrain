@@ -13,7 +13,7 @@ function LiveSession() {
   });
   const [showStopModal, setShowStopModal] = useState(false);
 
-  const { gameSession } = useGameSession();
+  const { gameSession, setGameSession } = useGameSession();
   const gameId = Object.keys(gameSession).find(
     (id) => gameSession[id].sessionId === sessionId
   );
@@ -23,6 +23,14 @@ function LiveSession() {
   useEffect(() => {
     if (sessionId) {
       getSessionInfo(sessionId);
+      setGameSession((prev) => {
+        const updatedSession = {
+          ...prev[gameId],
+          sessionId: sessionId,
+          sessionStatus: sessionInfo.sessionData
+        };
+        return { ...prev, [gameId]: updatedSession };
+      });
     }
 
     const interval = setInterval(() => {
@@ -69,13 +77,13 @@ function LiveSession() {
       );
       getSessionInfo(sessionId);
       // setShowStopModal(false);
-      navigate(`/session/${sessionId}/results`);
+      // navigate(`/session/${sessionId}/results`);
     } catch (error) {
       console.error("Error stopping session:", error.response.data.error);
     }
   };
 
-  if (!sessionInfo.sessionData) {
+  if (!sessionInfo.sessionData || Object.keys(sessionInfo.sessionData).length === 0) {
     return (
       <div className="p-4">
         <button
@@ -96,7 +104,39 @@ function LiveSession() {
 
   // };
 
-  // const renderSessionPlay = () => {};
+  const renderSessionPlayAnswers = (position) => {
+    const question = sessionInfo.sessionData.questions[position];
+    if (!question) return null;
+
+    const answers = question.Answers;
+    const correctAnswers = question.correctAnswers;
+
+
+
+    return answers.map((answerObj, index) => {
+      const isCorrect = correctAnswers.includes(answerObj.Answer);
+      const correctClasses = isCorrect
+        ? "bg-green-200 text-green-900 font-semibold dark:bg-green-800 dark:text-green-100"
+        : "bg-gray-100 dark:bg-gray-700";
+      return (
+        <li key={index} className={`py-1 px-2 rounded ${correctClasses}`}>
+          {answerObj.Answer}
+        </li>
+      );
+    });
+  }
+
+  const renderSessionPlay = () => {
+    const position = sessionInfo.sessionData.position;
+    return (
+      <div className="mt-6">
+        <h2 className="text-xl font-bold mb-4">Current Question:</h2>
+        <h3 className="text-l font-bold mb-2">{sessionInfo.sessionData.questions[position]?.question}</h3>
+        {renderSessionPlayAnswers(position)}
+        
+      </div>
+    )
+  };
 
   // const renderSessionEnded = () => {};
 
@@ -118,23 +158,28 @@ function LiveSession() {
         {sessionInfo.sessionData.active === true ? "Active" : "Inactive"}
       </p>
 
-      {}
 
       {isActive ? (
-        <div className="mt-6 flex gap-4">
-          <button className="btn btn-primary" onClick={handleAdvance}>
-            Advance to Next Question
-          </button>
-          <button
-            className="btn btn-error"
-            onClick={() => {
-              setShowStopModal(true);
-              handleStop();
-            }}
-          >
-            Stop Game
-          </button>
+        <div>
+          <div className="mt-6 flex gap-4">
+            <button className="btn btn-primary" onClick={handleAdvance}>
+              {sessionInfo.sessionData.position === -1 ? "Start Game" : "Advance to Next Question"}
+            </button>
+            <button
+              className="btn btn-error"
+              onClick={async () => {
+                await handleStop();
+                setShowStopModal(true);
+                // handleStop();
+              }}
+            >
+              Stop Game
+            </button>
+    
+          </div>
+          {sessionInfo.sessionData.position !== -1 && renderSessionPlay()}
         </div>
+
       ) : (
         <div className="mt-6">
           <p className="text-green-600">Session has ended. 🎉</p>

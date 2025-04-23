@@ -29,9 +29,9 @@ function Dashboard({ token, email }) {
   useEffect(() => {
     // console.log("Game session updated:", gameSession);
     const interval = setInterval(() => {
-      Object.values(gameSession).forEach((session) => {
+      Object.entries(gameSession).forEach(([gameId, session]) => {
         if (session && session.sessionId) {
-          getSessionInfo(session.sessionId);
+          getSessionInfo(gameId, session.sessionId);
           // console.log("Session status updated:", sessionStatus);
         } else {
           return;
@@ -100,14 +100,22 @@ function Dashboard({ token, email }) {
     return formatDuration(totalDuration);
   };
 
-  const getSessionInfo = async (sessionId) => {
+  const getSessionInfo = async (gameId, sessionId) => {
     try {
       const response = await axios.get(
         `http://localhost:${BACKEND_PORT}/admin/session/${sessionId}/status`,
         { headers: { Authorization: `Bearer ${token}` } }
       )
-      const status = response.data.results;
-      setSessionInfo((prev) => ({ ...prev, [sessionId]: status }));
+      const status = response.data.results; //sessionINfo
+      setGameSession((prev) => ({
+        ...prev,
+        [gameId]: {
+          ...prev[gameId],
+          sessionStatus: status,
+        },
+      }));
+      // console.log("Session status updated:", status);
+      
     } catch (error) {
       console.error("Error fetching session info:", error.response.data.error);
     }
@@ -128,7 +136,7 @@ function Dashboard({ token, email }) {
       setCurrentSessionId(sessionId);
       setShowSessionModal(true);
 
-      getSessionInfo(sessionId);
+      getSessionInfo(gameId, sessionId);
 
     } catch (error) {
       console.error("Error starting game:", error.response.data.error);
@@ -174,7 +182,7 @@ function Dashboard({ token, email }) {
       const gameDuration = calcGameDuration(game.questions || []);
 
       const session = gameSession[game.id];
-      const sessionActive = session && session.sessionStatus === "started";
+      const sessionActive = session && session.sessionStatus.active === true;
       return (
         <div
           className="card lg:card-side bg-base-100 shadow-sm bg-primary text-primary-content w-full max-w-sm"

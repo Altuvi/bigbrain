@@ -1,89 +1,96 @@
-import { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { BACKEND_PORT } from "../backend.config.json";
-import axios from 'axios';
-import { useGameSession } from './hooks/useGameSession';
+import axios from "axios";
 
-function PlayerJoin () {
-  const { sessionId } = useParams();  
-  const {gameSession, setGameSession} = useGameSession();
+function PlayerJoin() {
+  const { sessionId } = useParams();
   const [playerName, setPlayerName] = useState("");
+  const [playerId, setPlayerId] = useState(null);
   const [gameId, setGameId] = useState(null);
+  const [sessionStatus, setSessionStatus] = useState(null);
   const token = localStorage.getItem("token");
 
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (sessionId && gameSession) {
-      const foundGameId = Object.keys(gameSession).find(
-        (id) => gameSession[id]?.sessionId === sessionId
-      );
-      setGameId(foundGameId);
+    if (sessionId) {
+      getSessionInfo(sessionId);
+      getGameId(sessionId);
     }
-  }, [gameSession, sessionId]);
+  }, [sessionId]);
 
-  console.log("Game session:", gameSession);
-
-  useEffect(() => {
-    // console.log("Game session updated:", gameSession);
-    const interval = setInterval(() => {
-      Object.entries(gameSession).forEach(([gameId, session]) => {
-        if (session && session.sessionId) {
-          getSessionInfo(gameId, session.sessionId);
-          // console.log("Session status updated:", sessionStatus);
-        } else {
-          return;
-        }
-      });
-    }, 5000); // every 5 seconds
-    // console.log("Session status updated:", sessionInfo);
-    return () => clearInterval(interval); // cleanup on unmount
-  }, [gameSession]);
-
-  const getSessionInfo = async (gameId, sessionId) => {
+  const getSessionInfo = async (sessionId) => {
     try {
       const response = await axios.get(
         `http://localhost:${BACKEND_PORT}/admin/session/${sessionId}/status`,
         { headers: { Authorization: `Bearer ${token}` } }
-      )
-      const status = response.data.results; //sessionINfo
-      setGameSession((prev) => ({
-        ...prev,
-        [gameId]: {
-          ...prev[gameId],
-          sessionStatus: status,
-        },
-      }));
-      // console.log("Session status updated:", status);
-      
+      );
+      const status = response.data.results;
+      setSessionStatus(status);
     } catch (error) {
-      console.error("Error fetching session info:", error.response.data.error);
+      console.error(
+        "Error fetching session info:",
+        error.response?.data?.error || error.message
+      );
     }
-  }
+  };
 
-  if (!gameId || !gameSession[gameId]) {
+  // Get corresponding game id that has session id in its active field
+  const getGameId = async (sessionId) => {
+    try {
+      const response = await axios.get(
+        `http://localhost:${BACKEND_PORT}/admin/games`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      const gamesList = response.data.games;
+      setGameId(
+        gamesList.find((game) => game.active === parseInt(sessionId))?.id
+      );
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const handleJoin = async (name) => {
+    try {
+      const response = await axios.post(
+        `http://localhost:${BACKEND_PORT}/play/join/${sessionId}`,
+        { name: name }
+      );
+      setPlayerId(response.data.playerId);
+      // navigate(`/play/${sessionId}/game`);
+    } catch (error) {
+      console.log("Error joining session", error.response.data.error);
+    }
+  };
+
+  if (!gameId || !sessionStatus) {
     return <p className="m-4">Loading session data...</p>;
   }
 
   return (
-    <>
-      <div>
-        <h1 className='text-3xl font-bold m-2'>Session ID: {gameSession[gameId].sessionId}</h1>
-        <h1 className='text-3xl font-bold m-2'>Game ID: {gameId}</h1>
-        <div className='flex flex-col m-2'>
-          <label className="label font-semibold ">Please enter your name:</label>
-          <input
-            type="text"
-            className="input input-bordered"
-            value={playerName}
-            onChange={(e) => setPlayerName(e.target.value)}
-            required
-          />
-        </div>
-        
-        <button className="btn btn-success" onClick={() => {handleJoin(playerName)}}>Join Game</button>
+    <div>
+      <h1 className="text-3xl font-bold m-2">Session ID: {sessionId}</h1>
+      <h1 className="text-3xl font-bold m-2">Game ID: {gameId}</h1>
+      <div className="flex flex-col m-2 gap-2">
+        <label className="label font-semibold">Enter name:</label>
+        <input
+          type="text"
+          className="input input-bordered"
+          value={playerName}
+          onChange={(e) => setPlayerName(e.target.value.trim())}
+          required
+        />
       </div>
-    </>
+      <button
+        className="btn btn-success m-2"
+        onClick={() => handleJoin(playerName)}
+        disabled={!playerName.trim()}
+      >
+        Join Game
+      </button>
+    </div>
   );
 }
 

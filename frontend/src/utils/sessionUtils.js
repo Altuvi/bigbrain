@@ -17,6 +17,5 @@ export const getSessionInfo = async (sessionId, token) => {
       "Error fetching session info:",
       error.response?.data?.error || error.message
     );
-    throw error;
   }
 };

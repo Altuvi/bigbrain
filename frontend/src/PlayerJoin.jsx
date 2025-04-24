@@ -20,6 +20,13 @@ function PlayerJoin() {
     }
   }, [sessionId]);
 
+  // Get updated session whenever session in backend changes
+  useEffect(() => {
+    if (sessionId) {
+      getSessionInfo(sessionId);
+    }
+  }, [sessionStatus])
+
   const getSessionInfo = async (sessionId) => {
     try {
       const response = await axios.get(
@@ -58,8 +65,9 @@ function PlayerJoin() {
         `http://localhost:${BACKEND_PORT}/play/join/${sessionId}`,
         { name: name }
       );
-      setPlayerId(response.data.playerId);
-      // navigate(`/play/${sessionId}/game`);
+      const id = response.data.playerId;
+      setPlayerId(id);
+      navigate(`/play/${sessionId}/${id}/lobby`);
     } catch (error) {
       console.log("Error joining session", error.response.data.error);
     }
@@ -86,7 +94,6 @@ function PlayerJoin() {
       <button
         className="btn btn-success m-2"
         onClick={() => handleJoin(playerName)}
-        disabled={!playerName.trim()}
       >
         Join Game
       </button>

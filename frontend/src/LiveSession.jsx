@@ -2,56 +2,50 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import { useParams, useNavigate } from "react-router-dom";
 import { BACKEND_PORT } from "../backend.config.json";
-import { useGameSession } from "./hooks/useGameSession";
+import { getSessionInfo } from "./utils/sessionUtils";
 
 function LiveSession() {
   const token = localStorage.getItem("token");
   const { sessionId } = useParams();
-  const [sessionInfo, setSessionInfo] = useState({
-    sessionId: sessionId,
-    sessionData: {},
-  });
+  const [sessionData, setSessionData] = useState([]);
+  const [gamesList, setGamesList] = useState([]);
+  const [gameId, setGameId] = useState(null);
   const [showStopModal, setShowStopModal] = useState(false);
-
-  const { gameSession, setGameSession } = useGameSession();
-  const gameId = Object.keys(gameSession).find(
-    (id) => gameSession[id].sessionId === sessionId
-  );
 
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (sessionId) {
-      getSessionInfo(sessionId);
-      setGameSession((prev) => {
-        const updatedSession = {
-          ...prev[gameId],
-          sessionId: sessionId,
-          sessionStatus: sessionInfo.sessionData
-        };
-        return { ...prev, [gameId]: updatedSession };
-      });
+    getGames(); // stored in gamesList
+  }, []);
+
+  useEffect(() => {
+    if (gamesList.length > 0 && sessionId) {
+      const matchedGame = gamesList.find(
+        (game) => game.active === parseInt(sessionId)
+      );
+      if (matchedGame) {
+        setGameId(matchedGame.id); // Assuming the game has an `id` field
+        updateSession(gameId, sessionId);
+      }
     }
+  }, [gamesList, sessionId]);
 
-    const interval = setInterval(() => {
-      getSessionInfo(sessionId);
-    }, 5000);
-    console.log(sessionInfo.sessionData);
-    return () => clearInterval(interval);
-  }, [sessionId]);
+  const updateSession = async (gameId, sessionId) => {
+    const sessionInfo = await getSessionInfo(sessionId, token);
+    setSessionData(sessionInfo);
+    getGames();
+  };
 
-  const getSessionInfo = async (sessionId) => {
+  const getGames = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:${BACKEND_PORT}/admin/session/${sessionId}/status`,
+        `http://localhost:${BACKEND_PORT}/admin/games`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      setSessionInfo({
-        sessionId: sessionId,
-        sessionData: response.data.results,
-      });
+      const allGames = response.data.games;
+      setGamesList(allGames);
     } catch (error) {
-      console.error("Error fetching session info:", error.response.data.error);
+      console.log(error);
     }
   };
 
@@ -62,7 +56,7 @@ function LiveSession() {
         { mutationType: "ADVANCE" },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      getSessionInfo(sessionId);
+      updateSession(gameId, sessionId);
     } catch (error) {
       console.error("Error advancing session:", error.response.data.error);
     }
@@ -75,7 +69,7 @@ function LiveSession() {
         { mutationType: "END" },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      getSessionInfo(sessionId);
+      updateSession(gameId, sessionId);
       // setShowStopModal(false);
       // navigate(`/session/${sessionId}/results`);
     } catch (error) {
@@ -83,35 +77,16 @@ function LiveSession() {
     }
   };
 
-  if (!sessionInfo.sessionData || Object.keys(sessionInfo.sessionData).length === 0) {
-    return (
-      <div className="p-4">
-        <button
-          className="btn btn-secondary mt-6"
-          onClick={() => navigate("/dashboard")}
-        >
-        Back to Dashboard
-        </button>
-        <p className="m-4">Loading session info...</p>
-      </div>
-      
-    );
-  }
-
-  const isActive = sessionInfo.sessionData.active === true;
-
   // const renderSessionLobby = () => {
 
   // };
 
   const renderSessionPlayAnswers = (position) => {
-    const question = sessionInfo.sessionData.questions[position];
+    const question = sessionData.questions[position];
     if (!question) return null;
 
     const answers = question.Answers;
     const correctAnswers = question.correctAnswers;
-
-
 
     return answers.map((answerObj, index) => {
       const isCorrect = correctAnswers.includes(answerObj.Answer);
@@ -124,21 +99,38 @@ function LiveSession() {
         </li>
       );
     });
-  }
+  };
 
   const renderSessionPlay = () => {
-    const position = sessionInfo.sessionData.position;
+    const position = sessionData.position;
     return (
       <div className="mt-6">
         <h2 className="text-xl font-bold mb-4">Current Question:</h2>
-        <h3 className="text-l font-bold mb-2">{sessionInfo.sessionData.questions[position]?.question}</h3>
+        <h3 className="text-l font-bold mb-2">
+          {sessionData.questions[position]?.question}
+        </h3>
         {renderSessionPlayAnswers(position)}
-        
       </div>
-    )
+    );
   };
 
   // const renderSessionEnded = () => {};
+
+  const isActive = sessionData?.active === true;
+
+  // if (!isActive) {
+  //   return (
+  //     <div className="p-4">
+  //       <button
+  //         className="btn btn-secondary mt-6"
+  //         onClick={() => navigate("/dashboard")}
+  //       >
+  //         Back to Dashboard
+  //       </button>
+  //       <p className="m-4">Loading session info...</p>
+  //     </div>
+  //   );
+  // }
 
   return (
     <div className="p-4">
@@ -155,15 +147,16 @@ function LiveSession() {
       </p>
       <p>
         <strong>Session Status:</strong>{" "}
-        {sessionInfo.sessionData.active === true ? "Active" : "Inactive"}
+        {sessionData.active === true ? "Active" : "Inactive"}
       </p>
-
 
       {isActive ? (
         <div>
           <div className="mt-6 flex gap-4">
             <button className="btn btn-primary" onClick={handleAdvance}>
-              {sessionInfo.sessionData.position === -1 ? "Start Game" : "Advance to Next Question"}
+              {sessionData.position === -1
+                ? "Start Game"
+                : "Advance to Next Question"}
             </button>
             <button
               className="btn btn-error"
@@ -175,11 +168,9 @@ function LiveSession() {
             >
               Stop Game
             </button>
-    
           </div>
-          {sessionInfo.sessionData.position !== -1 && renderSessionPlay()}
+          {sessionData.position !== -1 && renderSessionPlay()}
         </div>
-
       ) : (
         <div className="mt-6">
           <p className="text-green-600">Session has ended. 🎉</p>

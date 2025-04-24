@@ -1,22 +1,18 @@
-import { useEffect, useState, } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { BACKEND_PORT } from "../backend.config.json";
 import { useNavigate } from "react-router-dom";
 
 import SessionModal from "./components/SessionModal";
-import { useGameSession } from "./hooks/useGameSession";
 import StopSessionModal from "./components/StopSessionModal";
 
 function Dashboard({ token, email }) {
   const [gamesList, setGamesList] = useState([]);
   const [newGameTitle, setNewGameTitle] = useState("");
-  const {gameSession, setGameSession} = useGameSession(); 
   const [currentSessionId, setCurrentSessionId] = useState(null);
   const [showSessionModal, setShowSessionModal] = useState(false);
-  const [sessionInfo, setSessionInfo] = useState({});
   const [showStopModal, setShowStopModal] = useState(false);
   const [sessionToStop, setSessionToStop] = useState(null);
-
 
   const navigate = useNavigate();
 
@@ -24,24 +20,7 @@ function Dashboard({ token, email }) {
     if (token) {
       getGames();
     }
-  }, [token]);
-
-  useEffect(() => {
-    // console.log("Game session updated:", gameSession);
-    const interval = setInterval(() => {
-      Object.entries(gameSession).forEach(([gameId, session]) => {
-        if (session && session.sessionId) {
-          getSessionInfo(gameId, session.sessionId);
-          // console.log("Session status updated:", sessionStatus);
-        } else {
-          return;
-        }
-      });
-    }, 5000); // every 5 seconds
-    // console.log("Session status updated:", sessionInfo);
-    return () => clearInterval(interval); // cleanup on unmount
-  }, [gameSession]);
-
+  }, [token, gamesList]);
 
   const getGames = async () => {
     try {
@@ -100,55 +79,25 @@ function Dashboard({ token, email }) {
     return formatDuration(totalDuration);
   };
 
-  const getSessionInfo = async (gameId, sessionId) => {
-    try {
-      const response = await axios.get(
-        `http://localhost:${BACKEND_PORT}/admin/session/${sessionId}/status`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      )
-      const status = response.data.results; //sessionINfo
-      setGameSession((prev) => ({
-        ...prev,
-        [gameId]: {
-          ...prev[gameId],
-          sessionStatus: status,
-        },
-      }));
-      // console.log("Session status updated:", status);
-      
-    } catch (error) {
-      console.error("Error fetching session info:", error.response.data.error);
-    }
-  }
-
   const handleStartGame = async (gameId) => {
     try {
       const response = await axios.post(
-        `http://localhost:${BACKEND_PORT}/admin/game/${gameId}/mutate`, 
-        {mutationType: "START"},
-        {headers: { Authorization: `Bearer ${token}` },
-        });
-     
-      const sessionId = response.data.data.sessionId;
-      const sessionStatus = response.data.data.status;
-      setGameSession((prev) => ({ ...prev, [gameId]: {sessionId, sessionStatus}}));
+        `http://localhost:${BACKEND_PORT}/admin/game/${gameId}/mutate`,
+        { mutationType: "START" },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
 
+      const sessionId = response.data.data.sessionId;
       setCurrentSessionId(sessionId);
       setShowSessionModal(true);
 
-      getSessionInfo(gameId, sessionId);
-
+      // getGames();
     } catch (error) {
       console.error("Error starting game:", error.response.data.error);
     }
   };
 
   const stopGameSession = async (gameId) => {
-    const sessionId = gameSession[gameId]?.sessionId;
-    if (!sessionId) {
-      console.error("No active session found for this game.");
-      return;
-    }
     try {
       const response = await axios.post(
         `http://localhost:${BACKEND_PORT}/admin/game/${gameId}/mutate`,
@@ -156,22 +105,13 @@ function Dashboard({ token, email }) {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       const sessionId = response.data.data.sessionId;
-      const sessionStatus = response.data.data.status;
-      setGameSession((prev) => ({
-        ...prev,
-        [gameId]: {
-          ...prev[gameId],
-          sessionStatus: sessionStatus,
-        },
-      }));
       setCurrentSessionId(sessionId);
       setShowSessionModal(false);
-
-      
+      // getGames();
     } catch (error) {
       console.error("Error stopping game:", error.response.data.error);
-    } 
-  }
+    }
+  };
 
   const renderGames = () => {
     const sortedGames = [...gamesList].sort(
@@ -180,9 +120,8 @@ function Dashboard({ token, email }) {
     return sortedGames.map((game) => {
       const numQuestions = game.questions?.length || 0;
       const gameDuration = calcGameDuration(game.questions || []);
+      const sessionId = game.active;
 
-      const session = gameSession[game.id];
-      const sessionActive = session && session.sessionStatus.active === true;
       return (
         <div
           className="card lg:card-side bg-base-100 shadow-sm bg-primary text-primary-content w-full max-w-sm"
@@ -195,17 +134,19 @@ function Dashboard({ token, email }) {
             </p>
             <p id="total-duration">{gameDuration}</p>
 
-            {sessionActive && (
-              <p className="text-sm text-green-500">Game session is active! Session ID: {session.sessionId}</p>
+            {sessionId && (
+              <p className="text-sm text-green-500">
+                Game session is active! Session ID: {sessionId}
+              </p>
             )}
 
             <div className="card-actions justify-end">
-              {sessionActive ? (
+              {sessionId ? (
                 <button
                   type="button"
                   className="btn btn-soft btn-info"
                   onClick={() => {
-                    navigate(`/session/${session.sessionId}`);
+                    navigate(`/session/${sessionId}`);
                   }}
                 >
                   View Session
@@ -217,18 +158,18 @@ function Dashboard({ token, email }) {
                   onClick={() => {
                     navigate(`/game/${game.id}`);
                   }}
-                  disabled={sessionActive}
+                  disabled={sessionId}
                 >
-                Edit Game
+                  Edit Game
                 </button>
               )}
-              
-              {sessionActive ? (
+
+              {sessionId ? (
                 <button
                   type="button"
                   className="btn btn-soft btn-error"
                   onClick={() => {
-                    setSessionToStop(session.sessionId);
+                    setSessionToStop(sessionId);
                     setShowStopModal(true);
                   }}
                 >
@@ -325,28 +266,30 @@ function Dashboard({ token, email }) {
             setSessionToStop(null);
           }}
           onStopAndView={async (sessionId) => {
-            const gameId = Object.keys(gameSession).find(
-              (gid) => gameSession[gid].sessionId === sessionId
-            );
-            await stopGameSession(gameId);
-            setShowStopModal(false);
-            setSessionToStop(null);
-            navigate(`/session/${sessionId}`);
-            
+            const gameId = gamesList.find(
+              (game) => game.active === sessionId
+            )?.id;
+            if (gameId) {
+              await stopGameSession(gameId);
+              setShowStopModal(false);
+              setSessionToStop(null);
+              navigate(`/session/${sessionId}`);
+            }
           }}
           onStopOnly={async (sessionId) => {
-            const gameId = Object.keys(gameSession).find(
-              (gid) => gameSession[gid].sessionId === sessionId
-            );
-            await stopGameSession(gameId);
-            setShowStopModal(false);
-            setSessionToStop(null);
+            const gameId = gamesList.find(
+              (game) => game.active === sessionId
+            )?.id;
+            if (gameId) {
+              await stopGameSession(gameId);
+              setShowStopModal(false);
+              setSessionToStop(null);
+            }
           }}
         />
-      
       )}
-
     </>
   );
 }
+
 export default Dashboard;

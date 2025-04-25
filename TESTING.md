@@ -1,0 +1,1 @@
+Sometimes timer doesn't work when player is answering a question. Need to manually refresh browser tab.

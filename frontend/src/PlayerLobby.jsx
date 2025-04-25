@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 // import { getSessionInfo } from "./utils/sessionUtils";
 import axios from "axios";
@@ -7,7 +7,6 @@ import { BACKEND_PORT } from "../backend.config.json";
 
 function PlayerLobby() {
   const {sessionId, playerId} = useParams();
-  const [sessionStarted, setSessionStarted] = useState(false);
   const navigate = useNavigate();
 
   // Poll session to see when admin has started game
@@ -15,7 +14,6 @@ function PlayerLobby() {
     const intervalId = setInterval(async () => {
       try {
         const sessionStatus = await getSessionStatus(playerId); // boolean true or false
-        setSessionStarted(sessionStatus);
 
         if (sessionStatus) {
           navigate(`/play/${sessionId}/${playerId}/game`);

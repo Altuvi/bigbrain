@@ -6,7 +6,6 @@ import axios from "axios";
 function PlayerJoin() {
   const { sessionId } = useParams();
   const [playerName, setPlayerName] = useState("");
-  const [playerId, setPlayerId] = useState(null);
   const [gameId, setGameId] = useState(null);
   const [sessionStatus, setSessionStatus] = useState(null);
   const token = localStorage.getItem("token");
@@ -60,7 +59,6 @@ function PlayerJoin() {
         { name: name }
       );
       const id = response.data.playerId;
-      setPlayerId(id);
       navigate(`/play/${sessionId}/${id}/lobby`);
     } catch (error) {
       console.log("Error joining session", error.response.data.error);

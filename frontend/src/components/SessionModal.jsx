@@ -5,8 +5,8 @@ function SessionModal({ sessionId, onClose }) {
     try {
       await navigator.clipboard.writeText(playURL);
       alert("Link copied to clipboard!");
-    } catch (err) {
-      alert("Failed to copy link.");
+    } catch (error) {
+      alert(error);
     }
   };
   

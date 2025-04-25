@@ -284,8 +284,8 @@ function PlayerQuestion({ playerId, questionData, onAnswer, onTimeUp }) {
           {correctAnswers.length > 0
             ? "Results shown above. "
             : isFetchingAnswers
-            ? "Fetching results..."
-            : "Time's up! Waiting for results... "}
+              ? "Fetching results..."
+              : "Time's up! Waiting for results... "}
           Waiting for next question...
         </div>
       )}

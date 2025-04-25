@@ -11,7 +11,6 @@ function PlayerGame() {
   const [currQuestion, setCurrQuestion] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [questionId, setQuestionId] = useState(null);
   const pollingRef = useRef(null);
   const currentQuestionIdRef = useRef(null); //  track current question inside interval
   const navigate = useNavigate();

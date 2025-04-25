@@ -8,7 +8,6 @@ function LiveSession() {
   const token = localStorage.getItem("token");
   const { sessionId } = useParams();
   const [sessionData, setSessionData] = useState([]);
-  const [gamesList, setGamesList] = useState([]);
   const [gameId, setGameId] = useState(null);
   const [showStopModal, setShowStopModal] = useState(false);
   const [isLoading, setIsLoading] = useState(true); // Add loading state

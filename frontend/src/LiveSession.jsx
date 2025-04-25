@@ -52,19 +52,6 @@ function LiveSession() {
     // getGames();
   };
 
-  // const getGames = async () => {
-  //   try {
-  //     const response = await axios.get(
-  //       `http://localhost:${BACKEND_PORT}/admin/games`,
-  //       { headers: { Authorization: `Bearer ${token}` } }
-  //     );
-  //     const allGames = response.data.games;
-  //     setGamesList(allGames);
-  //   } catch (error) {
-  //     console.log(error);
-  //   }
-  // };
-
   const handleAdvance = async () => {
     try {
       await axios.post(
@@ -86,16 +73,11 @@ function LiveSession() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       updateSession(gameId, sessionId);
-      // setShowStopModal(false);
-      // navigate(`/session/${sessionId}/results`);
+
     } catch (error) {
       console.error("Error stopping session:", error.response.data.error);
     }
   };
-
-  // const renderSessionLobby = () => {
-
-  // };
 
   const renderSessionPlayAnswers = (position) => {
     const question = sessionData.questions[position];
@@ -130,27 +112,12 @@ function LiveSession() {
     );
   };
 
-  // const renderSessionEnded = () => {};
-
   const isActive = sessionData?.active === true;
 
   if (isLoading) {
     return <p>Loading session...</p>;
   }
-  // if (!isActive) {
-  //   return (
-  //     <div className="p-4">
-  //       <button
-  //         className="btn btn-secondary mt-6"
-  //         onClick={() => navigate("/dashboard")}
-  //       >
-  //         Back to Dashboard
-  //       </button>
-  //       <p className="m-4">Loading session info...</p>
-  //     </div>
-  //   );
-  // }
-
+ 
   return (
     <div className="p-4">
       <button

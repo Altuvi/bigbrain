@@ -23,7 +23,6 @@ function QuestionEditor() {
   const navigate = useNavigate();
 
   const token = localStorage.getItem("token");
-  // const email = localStorage.getItem("email");
 
   const fetchQuestion = async () => {
     try {
@@ -293,7 +292,7 @@ function QuestionEditor() {
       </button>
 
       <div className="m-4">
-        <h1 className="text-2xl font-bold mb-2">Edit Game</h1>
+        <h1 className="text-2xl font-bold mb-2">Edit Question</h1>
         <div className="flex flex-col gap-4">{renderQuestionForm()}</div>
         <button
           className="btn btn-primary mt-4"

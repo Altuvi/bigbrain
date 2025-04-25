@@ -59,9 +59,9 @@ function Pages() {
           </>
         ) : (
           <>
-            <Link to="/register">Register</Link>
+            <Link className="link link-primary m-4" to="/register">Register</Link>
             &nbsp;|&nbsp;
-            <Link to="/login">Login</Link>
+            <Link className="link link-primary m-4" to="/login">Login</Link>
           </>
         )}
         <hr />

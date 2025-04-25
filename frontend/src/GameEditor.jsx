@@ -27,40 +27,38 @@ function GameEditor() {
     }
   };
 
+  // Call fetch game when gameId is changed
   useEffect(() => {
     fetchGame();
   }, [gameId]);
 
-  // useEffect(() => {
-  //   setGamesList(
-  //     gameList.map((g) => (parseInt(g.id) === parseInt(gameId) ? game : g))
-  //   );
-  // }, [game]);
-
   const deleteQuestion = async (questionIndex) => {
+    // Filter out question to be deleted
     const updatedQuestions = game.questions.filter(
       (_, index) => index !== questionIndex
     );
-    const updatedGame = { ...game, questions: updatedQuestions };
+    const updatedGame = { ...game, questions: updatedQuestions }; // Update game object
 
     // Add updated game to gamesList
     const updatedGameList = gameList.map((g) =>
       parseInt(g.id) === parseInt(gameId) ? updatedGame : g
     );
 
+    // Parse updatedGameList to backend
     try {
       await axios.put(
         `http://localhost:${BACKEND_PORT}/admin/games`,
         { games: updatedGameList },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      await fetchGame();
+      await fetchGame(); // Rerender game editor page
     } catch (error) {
       console.error("Error deleting question:", error.response.data.error);
     }
   };
 
   const addQuestion = async () => {
+    // New question object
     const newQuestion = {
       id: Date.now(),
       type: "Single-choice",
@@ -71,20 +69,26 @@ function GameEditor() {
       points: 10,
       media: { image: "", youtube: "" },
     };
+
+    // Update game
     const updatedGame = {
       ...game,
       questions: [...game.questions, newQuestion],
     };
+
+    // Update gamesList
     const updatedGameList = gameList.map((g) =>
       parseInt(g.id) === parseInt(gameId) ? updatedGame : g
     );
+
+    // Parse updateGamesList to backend
     try {
       await axios.put(
         `http://localhost:${BACKEND_PORT}/admin/games/`,
         { games: updatedGameList },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      await fetchGame();
+      await fetchGame(); // Rerender game editor page
     } catch (error) {
       console.error("Error adding question:", error.response.data.error);
     }
@@ -97,6 +101,7 @@ function GameEditor() {
 
     return answers.map((answerObj, index) => {
       const isCorrect = correctAnswers.includes(answerObj.Answer);
+      // Highligh correct answers in green background
       const correctClasses = isCorrect
         ? "bg-green-200 text-green-900 font-semibold dark:bg-green-800 dark:text-green-100"
         : "bg-gray-100 dark:bg-gray-700";

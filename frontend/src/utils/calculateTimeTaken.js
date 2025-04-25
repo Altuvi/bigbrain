@@ -1,3 +1,5 @@
+// helper function to calculate time take for player to answer question 
+// used to display on player's results page
 export const calculateTimeTaken = (startIso, endIso) => {
   if (!startIso || !endIso) {
     return null; // Cannot calculate if either timestamp is missing

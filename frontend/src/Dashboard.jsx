@@ -16,12 +16,14 @@ function Dashboard({ token, email }) {
 
   const navigate = useNavigate();
 
+  // Render when component is mounted or different admin
   useEffect(() => {
     if (token) {
       getGames();
     }
   }, [token]);
 
+  // API call to fetch games
   const getGames = async () => {
     try {
       const response = await axios.get(
@@ -34,6 +36,7 @@ function Dashboard({ token, email }) {
     }
   };
 
+  // API call to update games
   const updateGames = async (updatedGames) => {
     try {
       await axios.put(
@@ -47,7 +50,9 @@ function Dashboard({ token, email }) {
     }
   };
 
+  // Dunctionality when user clicks on create game
   const handleCreateGame = () => {
+    // New game object
     const newGame = {
       title: newGameTitle,
       owner: email,
@@ -55,12 +60,13 @@ function Dashboard({ token, email }) {
       questions: [],
     };
 
-    const updatedGames = [...gamesList, newGame];
-    updateGames(updatedGames);
+    const updatedGames = [...gamesList, newGame]; // Add to gamesList
+    updateGames(updatedGames); // Call PUT API to update backend and rerender
     setNewGameTitle("");
     document.getElementById("new-game-modal").close();
   };
 
+  // Format readable game duration
   const formatDuration = (duration) => {
     if (duration < 60) {
       return `${duration} s`;
@@ -71,6 +77,7 @@ function Dashboard({ token, email }) {
     }
   };
 
+  // Function to calculate game duration
   const calcGameDuration = (questions) => {
     let totalDuration = 0;
     questions.forEach((question) => {
@@ -79,6 +86,7 @@ function Dashboard({ token, email }) {
     return formatDuration(totalDuration);
   };
 
+  // Call API function to start game
   const handleStartGame = async (gameId) => {
     try {
       const response = await axios.post(
@@ -88,8 +96,8 @@ function Dashboard({ token, email }) {
       );
 
       const sessionId = response.data.data.sessionId;
-      setCurrentSessionId(sessionId);
-      setShowSessionModal(true);
+      setCurrentSessionId(sessionId); 
+      setShowSessionModal(true); // show modal which includes sessionId and shareable session link for players
 
       getGames();
     } catch (error) {
@@ -97,6 +105,7 @@ function Dashboard({ token, email }) {
     }
   };
 
+  // Call API function when admin stops game on dashhboard
   const stopGameSession = async (gameId) => {
     try {
       const response = await axios.post(
@@ -106,14 +115,16 @@ function Dashboard({ token, email }) {
       );
       const sessionId = response.data.data.sessionId;
       setCurrentSessionId(sessionId);
-      setShowSessionModal(false);
+      setShowSessionModal(false); 
       getGames();
     } catch (error) {
       console.error("Error stopping game:", error.response.data.error);
     }
   };
 
+  // Render games list
   const renderGames = () => {
+    // Sort games by date creation
     const sortedGames = [...gamesList].sort(
       (gameX, gameY) => gameY.dateCreated - gameX.dateCreated
     );
@@ -134,6 +145,7 @@ function Dashboard({ token, email }) {
             </p>
             <p id="total-duration">{gameDuration}</p>
 
+            {/* Show view and stop session buttons if game is active else show edit and start game buttons */}
             {sessionId && (
               <p className="text-sm text-green-500">
                 Game session is active! Session ID: {sessionId}
@@ -194,6 +206,8 @@ function Dashboard({ token, email }) {
   return (
     <>
       <h1 className="text-3xl font-bold m-2">Dashboard</h1>
+
+      {/* Create game button */}
       <button
         id="dashboard-create-game"
         className="btn btn-success ml-2 mb-2"
@@ -203,6 +217,8 @@ function Dashboard({ token, email }) {
       >
         + Create Game
       </button>
+
+      {/* Render games in responsive layout */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 justify-items-center">
         {renderGames()}
       </div>

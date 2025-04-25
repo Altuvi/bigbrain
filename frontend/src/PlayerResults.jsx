@@ -41,7 +41,7 @@ function PlayerResults() {
   const totalQuestions = results.length;
   const correctCount = results.filter((r) => r.correct).length;
 
-  // --- Render Logic ---
+  // Render Logic 
   if (loading) {
     return (
       <div className="p-6 text-center">

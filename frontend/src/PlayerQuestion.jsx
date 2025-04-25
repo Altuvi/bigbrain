@@ -69,9 +69,9 @@ function PlayerQuestion({ playerId, questionData, onAnswer, onTimeUp }) {
               clearInterval(timerIntervalRef.current);
               timerIntervalRef.current = null;
             }
-            setShowResults(true); // Show results UI state immediately
+            setShowResults(true); // Show results UI state
 
-            // *** START Polling for answers instead of single fetch ***
+            // Start polling for answers
             startAnswerPolling();
 
             onTimeUp?.(); // Call parent callback
@@ -96,12 +96,12 @@ function PlayerQuestion({ playerId, questionData, onAnswer, onTimeUp }) {
     onTimeUp, // Function prop used
   ]); // Rerun effect when props change
 
-  // --- Stop polling if a new question arrives ---
+  // Stop polling if a new question arrives
   useEffect(() => {
     stopAnswerPolling();
   }, [questionData?.id]);
 
-  // *** Keep ref synced with state ***
+  // Keep ref synced with state
   useEffect(() => {
     showResultsRef.current = showResults;
   }, [showResults]);
@@ -161,7 +161,7 @@ function PlayerQuestion({ playerId, questionData, onAnswer, onTimeUp }) {
     });
   };
 
-  // --- Function to Stop Polling for Answers ---
+  // Function to Stop Polling for Answers 
   const stopAnswerPolling = () => {
     if (answerPollIntervalRef.current) {
       clearInterval(answerPollIntervalRef.current);

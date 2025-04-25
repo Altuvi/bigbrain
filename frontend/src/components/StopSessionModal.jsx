@@ -1,3 +1,4 @@
+// Modoal component when admin stops game in Dashboard page
 function StopSessionModal({ sessionId, onClose, onStopAndView, onStopOnly }) {
   return (
     <dialog id="stop-session-modal" className="modal modal-open">

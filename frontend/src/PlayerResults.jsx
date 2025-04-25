@@ -3,15 +3,16 @@ import { useParams } from "react-router-dom";
 import { BACKEND_PORT } from "../backend.config.json";
 import { useEffect, useState } from "react";
 
-import QuestionResultItem from "./QuestionResultItem";
+import QuestionResultItem from "./components/QuestionResultItem";
 
 function PlayerResults() {
   const { playerId } = useParams();
 
-  const [results, setResults] = useState([]);
+  const [results, setResults] = useState([]); // results state array
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Call backend to fetch player results
     const fetchResults = async () => {
       if (!playerId) {
         setLoading(false);

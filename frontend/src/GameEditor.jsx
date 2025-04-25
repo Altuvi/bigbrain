@@ -94,6 +94,8 @@ function GameEditor() {
     }
   };
 
+
+  // Function for rendering answers component
   const renderAnswers = (answers, correctAnswers) => {
     if (!answers || answers.length === 0) {
       return <p>No answers yet.</p>;
@@ -113,6 +115,7 @@ function GameEditor() {
     });
   };
 
+  // Function for rendering questions component
   const renderQuestions = () => {
     if (!game || !game.questions)
       return (
@@ -149,6 +152,7 @@ function GameEditor() {
                 </ul>
               </div>
               <div className="card-actions justify-end">
+                {/* Navigate to QuestionEditor page */}
                 <button
                   className="btn btn-sm btn-warning dark:btn-warning"
                   onClick={() => {
@@ -157,6 +161,7 @@ function GameEditor() {
                 >
                   Edit
                 </button>
+                {/* Delete Game button */}
                 <button
                   className="btn btn-sm btn-error dark:btn-error"
                   onClick={() => {
@@ -197,6 +202,7 @@ function GameEditor() {
             <strong>{game.questions.length}</strong> Question
             {game.questions.length === 1 ? "" : "s"}
           </p>
+          {/* Add Question button */}
           <button
             className="btn btn-soft btn-success mb-2"
             onClick={addQuestion}

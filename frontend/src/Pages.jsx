@@ -14,8 +14,8 @@ import PlayerLobby from "./PlayerLobby.jsx";
 import PlayerResults from "./PlayerResults.jsx";
 
 function Pages() {
-  const [token, setToken] = useState(null);
-  const [email, setEmail] = useState("");
+  const [token, setToken] = useState(null); // token state
+  const [email, setEmail] = useState(""); // email state
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -23,6 +23,7 @@ function Pages() {
     setEmail(localStorage.getItem("email"));
   }, []);
 
+  // set local storage of token and email and navigate to dashboard once successful login/register
   const successJob = (token, email) => {
     localStorage.setItem("token", token);
     setToken(token);
@@ -31,6 +32,7 @@ function Pages() {
     navigate("/dashboard");
   };
 
+  // Call backend to logout
   const logout = async () => {
     try {
       await axios.post(
@@ -51,6 +53,7 @@ function Pages() {
   return (
     <>
       <div className="mx-8 my-6">
+        {/* Show logout link if user is logged in */}
         {token ? (
           <>
             <button className="btn btn-soft btn-error" onClick={logout}>
@@ -58,6 +61,7 @@ function Pages() {
             </button>
           </>
         ) : (
+          // Else show register and login links
           <>
             <Link className="link link-primary m-4" to="/register">Register</Link>
             &nbsp;|&nbsp;

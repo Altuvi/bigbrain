@@ -16,7 +16,7 @@ function PlayerLobby() {
         const sessionStatus = await getSessionStatus(playerId); // boolean true or false
 
         if (sessionStatus) {
-          navigate(`/play/${sessionId}/${playerId}/game`);
+          navigate(`/play/${sessionId}/${playerId}/game`); // direct player to first question
         }
 
       } catch (err) {
@@ -27,6 +27,7 @@ function PlayerLobby() {
     return () => clearInterval(intervalId); // cleanup on unmount
   }, [sessionId, playerId, navigate]);
 
+  // Poll backend to get status of session
   const getSessionStatus = async (playerId) => {
     try {
       const response = await axios.get(`http://localhost:${BACKEND_PORT}/play/${playerId}/status`);

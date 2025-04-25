@@ -74,7 +74,7 @@ function PlayerQuestion({ playerId, questionData, onAnswer, onTimeUp }) {
             // Start polling for answers
             startAnswerPolling();
 
-            onTimeUp?.(); // Call parent callback
+            onTimeUp?.(); // Call parent callback (i.e. {PlayerGame})
           }
           return remaining; // Return the new time
         });
@@ -106,7 +106,7 @@ function PlayerQuestion({ playerId, questionData, onAnswer, onTimeUp }) {
     showResultsRef.current = showResults;
   }, [showResults]);
 
-  // Fetch correct answers from backend
+  // Fetch correct answers from backend by polling
   const fetchCorrectAnswers = async () => {
     if (!playerId || isFetchingAnswers) return;
 
@@ -133,21 +133,15 @@ function PlayerQuestion({ playerId, questionData, onAnswer, onTimeUp }) {
 
     // Immediately try fetching once
     fetchCorrectAnswers().then((success) => {
-      console.log("Success:", success);
       if (!success) {
-        console.log("Success:", success);
-        console.log("Answer Poll Ref", answerPollIntervalRef.current);
+  
         // If initial fetch failed (likely 'not available yet'), start interval
         answerPollIntervalRef.current = setInterval(async () => {
           // Check if we are still relevant (correct question, results shown)
-          console.log(currentManagedQuestionId.current, questionData.id);
-          console.log(showResults);
           if (
             showResultsRef.current &&
             currentManagedQuestionId.current === questionData?.id
           ) {
-            console.log("Polling");
-
             const fetched = await fetchCorrectAnswers();
             if (fetched) {
               stopAnswerPolling(); // Stop polling once successful
@@ -170,6 +164,7 @@ function PlayerQuestion({ playerId, questionData, onAnswer, onTimeUp }) {
     }
   };
 
+  // Function for player selecting answers
   const handleAnswerClick = (answer) => {
     if (timeLeft <= 0 || showResults) return;
 
@@ -188,6 +183,7 @@ function PlayerQuestion({ playerId, questionData, onAnswer, onTimeUp }) {
     onAnswer(updatedAnswers); // notify PlayerGame of selection
   };
 
+  // Function to display youtube video or image
   const renderMedia = () => {
     if (questionData.media?.youtube) {
       return (
@@ -207,8 +203,8 @@ function PlayerQuestion({ playerId, questionData, onAnswer, onTimeUp }) {
     return null;
   };
 
-  const isCorrect = (answer) => correctAnswers.includes(answer);
-  const isSelected = (answer) => selectedAnswers.includes(answer);
+  const isCorrect = (answer) => correctAnswers.includes(answer); // boolean for if player chose correct answer(s)
+  const isSelected = (answer) => selectedAnswers.includes(answer); // boolean for if answer(s) is selected by player
 
   // Handle case where questionData might initially be null/undefined
   if (!questionData) {

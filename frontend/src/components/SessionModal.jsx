@@ -1,3 +1,4 @@
+// Modal component when admin starts game in Dashboard page
 function SessionModal({ sessionId, onClose }) {
   const playURL = `${window.location.origin}/play/${sessionId}`;
   

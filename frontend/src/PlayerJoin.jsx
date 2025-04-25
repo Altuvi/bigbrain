@@ -4,7 +4,7 @@ import { BACKEND_PORT } from "../backend.config.json";
 import axios from "axios";
 
 function PlayerJoin() {
-  const { sessionId } = useParams();
+  const { sessionId } = useParams(); // Get session id from url params
   const [playerName, setPlayerName] = useState("");
   const [gameId, setGameId] = useState(null);
   const [sessionStatus, setSessionStatus] = useState(null);
@@ -20,6 +20,7 @@ function PlayerJoin() {
     }
   }, [sessionId]);
 
+  // Call backnd to get session info
   const getSessionInfo = async (sessionId) => {
     try {
       const response = await axios.get(
@@ -52,6 +53,7 @@ function PlayerJoin() {
     }
   };
 
+  // Call backend to handle player joining game session
   const handleJoin = async (name) => {
     try {
       const response = await axios.post(
@@ -59,7 +61,7 @@ function PlayerJoin() {
         { name: name }
       );
       const id = response.data.playerId;
-      navigate(`/play/${sessionId}/${id}/lobby`);
+      navigate(`/play/${sessionId}/${id}/lobby`); // player goes to lobby page
     } catch (error) {
       console.log("Error joining session", error.response.data.error);
     }
@@ -83,6 +85,7 @@ function PlayerJoin() {
           required
         />
       </div>
+      {/* Require name for player to join */}
       <button
         className="btn btn-success m-2"
         onClick={() => handleJoin(playerName)}

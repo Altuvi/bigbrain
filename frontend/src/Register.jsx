@@ -4,6 +4,7 @@ import { BACKEND_PORT } from "../backend.config.json";
 import { useNavigate } from "react-router-dom";
 
 function Register({ successJob, token }) {
+  // Form state object
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -11,6 +12,7 @@ function Register({ successJob, token }) {
     confirmPassword: "",
   });
 
+  // Errors state object
   const [errors, setErrors] = useState({
     name: "",
     email: "",
@@ -20,12 +22,14 @@ function Register({ successJob, token }) {
 
   const navigate = useNavigate();
 
+  // If logged in navigate to dashboard instead
   useEffect(() => {
     if (token) {
       navigate("/dashboard");
     }
   }, [token, navigate]);
 
+  // Function for field validation and setting errors
   const validateField = (field, value) => {
     switch (field) {
     case "name":
@@ -45,15 +49,18 @@ function Register({ successJob, token }) {
     }
   };
 
+  // Update form based on user input
   const handleChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
+  // Update erros based on user focus
   const handleBlur = (field) => {
     const errorMsg = validateField(field, form[field]);
     setErrors((prev) => ({ ...prev, [field]: errorMsg }));
   };
 
+  // Call backend to register user
   const register = async () => {
     try {
       const response = await axios.post(
@@ -68,6 +75,7 @@ function Register({ successJob, token }) {
     }
   };
 
+  // Function to render inputs
   const renderInput = (field, type, label, placeholder) => {
     return (
       <div className="form-control mb-4">
@@ -89,6 +97,7 @@ function Register({ successJob, token }) {
     );
   };
 
+  // Final check of form validation
   const isFormValid =
     Object.values(errors).every((err) => !err) &&
     Object.values(form).every((field) => field.trim());

@@ -6,10 +6,10 @@ import { getSessionInfo } from "./utils/sessionUtils";
 
 function LiveSession() {
   const token = localStorage.getItem("token");
-  const { sessionId } = useParams();
-  const [sessionData, setSessionData] = useState([]);
-  const [gameId, setGameId] = useState(null);
-  const [showStopModal, setShowStopModal] = useState(false);
+  const { sessionId } = useParams(); // get session id from url
+  const [sessionData, setSessionData] = useState([]); // session data state
+  const [gameId, setGameId] = useState(null); // game id state
+  const [showStopModal, setShowStopModal] = useState(false); // stop session modal state
   const [isLoading, setIsLoading] = useState(true); // Add loading state
 
   const navigate = useNavigate();
@@ -22,6 +22,7 @@ function LiveSession() {
           `http://localhost:${BACKEND_PORT}/admin/games`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
+        // Find game id with session id in its active field
         const currentGame = response.data.games.find(
           (g) => g.active === parseInt(sessionId)
         );
@@ -38,8 +39,9 @@ function LiveSession() {
       }
     };
     findGameId();
-  }, [sessionId, token]);
+  }, [sessionId, token]); // render effect on change in session id and token
 
+  // Get latest session data
   useEffect(() => {
     if (gameId && sessionId && token) {
       updateSession(gameId, sessionId);
@@ -49,9 +51,9 @@ function LiveSession() {
   const updateSession = async (gameId, sessionId) => {
     const sessionInfo = await getSessionInfo(sessionId, token);
     setSessionData(sessionInfo);
-    // getGames();
   };
 
+  // Call backend when admin advances game state
   const handleAdvance = async () => {
     try {
       await axios.post(
@@ -65,6 +67,7 @@ function LiveSession() {
     }
   };
 
+  // Call backend when admin stops game session
   const handleStop = async () => {
     try {
       await axios.post(
@@ -79,6 +82,7 @@ function LiveSession() {
     }
   };
 
+  // Render answers of current question
   const renderSessionPlayAnswers = (position) => {
     const question = sessionData.questions[position];
     if (!question) return null;
@@ -88,6 +92,7 @@ function LiveSession() {
 
     return answers.map((answerObj, index) => {
       const isCorrect = correctAnswers.includes(answerObj.Answer);
+      // Style correct answers with green background
       const correctClasses = isCorrect
         ? "bg-green-200 text-green-900 font-semibold dark:bg-green-800 dark:text-green-100"
         : "bg-gray-100 dark:bg-gray-700";
@@ -99,6 +104,7 @@ function LiveSession() {
     });
   };
 
+  // Render current question
   const renderSessionPlay = () => {
     const position = sessionData.position;
     return (
@@ -112,7 +118,7 @@ function LiveSession() {
     );
   };
 
-  const isActive = sessionData?.active === true;
+  const isActive = sessionData?.active === true; // Boolean check if session is active
 
   if (isLoading) {
     return <p>Loading session...</p>;
@@ -120,6 +126,7 @@ function LiveSession() {
  
   return (
     <div className="p-4">
+      {/* Button to go back to dashboard. This won't stop game session */}
       <button
         className="btn btn-secondary mt-6"
         onClick={() => navigate("/dashboard")}
@@ -140,6 +147,7 @@ function LiveSession() {
         <div>
           <div className="mt-6 flex gap-4">
             <button className="btn btn-primary" onClick={handleAdvance}>
+              {/* Show correct button label depending on state of session */}
               {sessionData.position === -1
                 ? "Start Game"
                 : "Advance to Next Question"}
@@ -155,9 +163,11 @@ function LiveSession() {
               Stop Game
             </button>
           </div>
-          {sessionData.position !== -1 && renderSessionPlay()}
+          {/* Render session play when game session advances to first question */}
+          {sessionData.position !== -1 && renderSessionPlay()} 
         </div>
       ) : (
+        // Session Ended
         <div className="mt-6">
           <p className="text-green-600">Session has ended. 🎉</p>
           <button

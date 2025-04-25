@@ -7,28 +7,27 @@ import { BACKEND_PORT } from "../backend.config.json";
 import PlayerQuestion from "./PlayerQuestion";
 
 function PlayerGame() {
-  const { sessionId, playerId } = useParams();
-  const [currQuestion, setCurrQuestion] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { sessionId, playerId } = useParams(); // get session id and player id from url params
+  const [currQuestion, setCurrQuestion] = useState(null); // current question state
+  const [isLoading, setIsLoading] = useState(true); 
   const [error, setError] = useState(null);
-  const pollingRef = useRef(null);
+  const pollingRef = useRef(null); // polling interval ref
   const currentQuestionIdRef = useRef(null); //  track current question inside interval
   const navigate = useNavigate();
 
+  // Call backend to get question for players
   const getQuestion = async () => {
-    // console.log("Polling for question...");
     try {
       const response = await axios.get(
         `http://localhost:${BACKEND_PORT}/play/${playerId}/question`
       );
       const question = response.data.question;
-      // Check if it's a genuinely new question
+      // Check if it's a new question
       if (
         question &&
         (!currentQuestionIdRef.current ||
           question.id !== currentQuestionIdRef.current)
       ) {
-        // console.log("New question received:", question.id);
         setCurrQuestion(question);
         currentQuestionIdRef.current = question.id; // Update ref immediately
         setError(null); // Clear previous errors
@@ -108,6 +107,7 @@ function PlayerGame() {
 
   return (
     <div className="p-4">
+      {/* Render current question for player */}
       <PlayerQuestion
         playerId={playerId}
         questionData={currQuestion}

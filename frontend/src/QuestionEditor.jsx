@@ -7,9 +7,10 @@ import { BACKEND_PORT } from "../backend.config.json";
 import AnswerField from "./components/AnswerField";
 
 function QuestionEditor() {
-  const { gameId, questionId } = useParams();
-  const [game, setGame] = useState(null);
-  const [gameList, setGamesList] = useState([]);
+  const { gameId, questionId } = useParams(); // get game id and question id from url
+  const [game, setGame] = useState(null); // game state object
+  const [gameList, setGamesList] = useState([]); 
+  // Initialise default question data object
   const [questionData, setQuestionData] = useState({
     id: Date.now(),
     type: "Single-choice",
@@ -24,14 +25,17 @@ function QuestionEditor() {
 
   const token = localStorage.getItem("token");
 
+  // Call backend to fetch question by getting all games
   const fetchQuestion = async () => {
     try {
       const response = await axios.get(
         `http://localhost:${BACKEND_PORT}/admin/games/`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      const allGames = response.data.games;
+      const allGames = response.data.games; // list of all games
+      // Find game matching game id
       const currentGame = allGames.find((g) => g.id === parseInt(gameId));
+      // Find question matching question id
       const currentQuestion = currentGame.questions.find(
         (q) => q.id === parseInt(questionId)
       );
@@ -43,11 +47,13 @@ function QuestionEditor() {
     }
   };
 
+  // Render effect on change in game id and question id
   useEffect(() => {
     fetchQuestion();
   }, [gameId, questionId]);
 
   useEffect(() => {
+    // Make default answers to true and false for judgement type questions
     if (questionData.type === "Judgement") {
       setQuestionData({
         ...questionData,
@@ -56,6 +62,7 @@ function QuestionEditor() {
       });
     }
 
+    // Make correct answer to only first item in the list for single-choice questions
     if (questionData.type === "Single-choice") {
       if (questionData.correctAnswers.length > 1) {
         setQuestionData({
@@ -66,6 +73,7 @@ function QuestionEditor() {
     }
   }, [questionData.type]);
 
+  // Default Answers field to have at least two Answer objects
   useEffect(() => {
     if (questionData.Answers.length === 0) {
       setQuestionData((prev) => ({
@@ -75,28 +83,32 @@ function QuestionEditor() {
     }
   }, [questionData.Answers]);
 
+  // Update Answers value in questionData when admin interacts with the Answer fields
   const updateAnswer = (index, value) => {
     const updatedAnswers = [...questionData.Answers];
     updatedAnswers[index].Answer = value;
     setQuestionData({ ...questionData, Answers: updatedAnswers });
   };
 
+  // Function to toggle if answer(s) are correct or not
   const toggleCorrectAnswer = (answer) => {
     if (!answer.trim()) return;
     const isCorrect = questionData.correctAnswers.includes(answer);
 
     let updatedCorrectAnswers;
+    // Allow multiple answers to be correct for multiple-choice
     if (questionData.type === "Multiple-choice") {
       updatedCorrectAnswers = isCorrect
         ? questionData.correctAnswers.filter((a) => a !== answer)
         : [...questionData.correctAnswers, answer];
     } else {
-      updatedCorrectAnswers = isCorrect ? [] : [answer];
+      updatedCorrectAnswers = isCorrect ? [] : [answer]; // Only one correct answer
     }
 
     setQuestionData({ ...questionData, correctAnswers: updatedCorrectAnswers });
   };
 
+  // Function when admin adds an answer
   const addAnswer = () => {
     if (
       (questionData.type === "Judgement" && questionData.Answers.length >= 2) ||
@@ -112,6 +124,7 @@ function QuestionEditor() {
     }
   };
 
+  // Function when admin removes answers
   const removeAnswer = (index) => {
     if (questionData.Answers.length > 2) {
       const updatedAnswers = questionData.Answers.filter((_, i) => i !== index);
@@ -127,6 +140,7 @@ function QuestionEditor() {
     }
   };
 
+  // Function for rendering Answers form
   const renderAnswersForm = () => (
     <div>
       <label className="label font-semibold mb-2">Answers (2–6):</label>
@@ -144,6 +158,7 @@ function QuestionEditor() {
           disableRemove={questionData.Answers.length <= 2}
         />
       ))}
+      {/* Ensure 2-6 Answers for single and multiple-choice and 2 Answers only for judgement questions */}
       {questionData.Answers.length < 6 &&
         !(
           questionData.type === "Judgement" && questionData.Answers.length >= 2
@@ -157,6 +172,7 @@ function QuestionEditor() {
 
   const isFormValid = questionData.Answers.every((a) => a.Answer.trim());
 
+  // Call backend to submit updated questions
   const handleSubmit = () => {
     const updatedGame = {
       ...game,
@@ -184,6 +200,7 @@ function QuestionEditor() {
   const renderQuestionForm = () => {
     return (
       <>
+        {/* Question Type field */}
         <div id="edit-question-type" className="form-control flex gap-2">
           <label className="label font-semibold">Question Type: </label>
           <select
@@ -200,6 +217,7 @@ function QuestionEditor() {
           </select>
         </div>
 
+        {/* Question Text field */}
         <div id="edit-question-text" className="form-control flex gap-2">
           <label className="label font-semibold">Question Text:</label>
           <textarea
@@ -216,6 +234,7 @@ function QuestionEditor() {
           </textarea>
         </div>
 
+        {/* Question Time Limit field */}
         <div className="form-control flex gap-2">
           <label className="label font-semibold">Time Limit (seconds):</label>
           <input
@@ -231,6 +250,8 @@ function QuestionEditor() {
             required
           />
         </div>
+
+        {/* Question Points field */}
         <div className="form-control flex gap-2">
           <label className="label font-semibold">Points:</label>
           <input
@@ -247,6 +268,7 @@ function QuestionEditor() {
           />
         </div>
 
+        {/* Youtube field */}
         <div className="form-control flex gap-2">
           <label className="label font-semibold">YouTube URL (optional):</label>
           <input
@@ -262,6 +284,7 @@ function QuestionEditor() {
           />
         </div>
 
+        {/* Image field */}
         <div className="form-control flex gap-2">
           <label className="label font-semibold">Image URL (optional):</label>
           <input

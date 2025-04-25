@@ -13,19 +13,13 @@ function PlayerJoin() {
 
   const navigate = useNavigate();
 
+  // Get updated session whenever session in backend changes
   useEffect(() => {
     if (sessionId) {
       getSessionInfo(sessionId);
       getGameId(sessionId);
     }
   }, [sessionId]);
-
-  // Get updated session whenever session in backend changes
-  useEffect(() => {
-    if (sessionId) {
-      getSessionInfo(sessionId);
-    }
-  }, [sessionStatus])
 
   const getSessionInfo = async (sessionId) => {
     try {
@@ -94,6 +88,7 @@ function PlayerJoin() {
       <button
         className="btn btn-success m-2"
         onClick={() => handleJoin(playerName)}
+        disabled={!playerName}
       >
         Join Game
       </button>

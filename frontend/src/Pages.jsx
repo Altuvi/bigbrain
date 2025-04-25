@@ -11,6 +11,7 @@ import LiveSession from "./LiveSession";
 import PlayerJoin from "./PlayerJoin";
 import PlayerGame from "./PlayerGame";
 import PlayerLobby from "./PlayerLobby.jsx";
+import PlayerResults from "./PlayerResults.jsx";
 
 function Pages() {
   const [token, setToken] = useState(null);
@@ -84,8 +85,18 @@ function Pages() {
           ></Route>
           <Route path="/session/:sessionId" element={<LiveSession />}></Route>
           <Route path="/play/:sessionId" element={<PlayerJoin />}></Route>
-          <Route path="/play/:sessionId/:playerId/lobby" element={<PlayerLobby />}></Route>
-          <Route path="/play/:sessionId/:playerId/game" element={<PlayerGame />}></Route>
+          <Route
+            path="/play/:sessionId/:playerId/lobby"
+            element={<PlayerLobby />}
+          ></Route>
+          <Route
+            path="/play/:sessionId/:playerId/game"
+            element={<PlayerGame />}
+          ></Route>
+          <Route
+            path="/play/:sessionId/:playerId/results"
+            element={<PlayerResults />}
+          ></Route>
         </Routes>
       </div>
     </>

@@ -11,43 +11,60 @@ function LiveSession() {
   const [gamesList, setGamesList] = useState([]);
   const [gameId, setGameId] = useState(null);
   const [showStopModal, setShowStopModal] = useState(false);
+  const [isLoading, setIsLoading] = useState(true); // Add loading state
 
   const navigate = useNavigate();
 
   useEffect(() => {
-    getGames(); // stored in gamesList
-  }, []);
+    const findGameId = async () => {
+      setIsLoading(true);
+      try {
+        const response = await axios.get(
+          `http://localhost:${BACKEND_PORT}/admin/games`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        const currentGame = response.data.games.find(
+          (g) => g.active === parseInt(sessionId)
+        );
+        if (currentGame) {
+          setGameId(currentGame.id);
+        } else {
+          console.error("Game for session not found!");
+        }
+      } catch (error) {
+        console.error("Error fetching games to find gameId:", error);
+        // Handle error
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    findGameId();
+  }, [sessionId, token]);
 
   useEffect(() => {
-    if (gamesList.length > 0 && sessionId) {
-      const matchedGame = gamesList.find(
-        (game) => game.active === parseInt(sessionId)
-      );
-      if (matchedGame) {
-        setGameId(matchedGame.id); // Assuming the game has an `id` field
-        updateSession(gameId, sessionId);
-      }
+    if (gameId && sessionId && token) {
+      updateSession(gameId, sessionId);
     }
-  }, [gamesList, sessionId]);
+  }, [gameId, sessionId, token]);
 
   const updateSession = async (gameId, sessionId) => {
     const sessionInfo = await getSessionInfo(sessionId, token);
     setSessionData(sessionInfo);
-    getGames();
+    // getGames();
   };
 
-  const getGames = async () => {
-    try {
-      const response = await axios.get(
-        `http://localhost:${BACKEND_PORT}/admin/games`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      const allGames = response.data.games;
-      setGamesList(allGames);
-    } catch (error) {
-      console.log(error);
-    }
-  };
+  // const getGames = async () => {
+  //   try {
+  //     const response = await axios.get(
+  //       `http://localhost:${BACKEND_PORT}/admin/games`,
+  //       { headers: { Authorization: `Bearer ${token}` } }
+  //     );
+  //     const allGames = response.data.games;
+  //     setGamesList(allGames);
+  //   } catch (error) {
+  //     console.log(error);
+  //   }
+  // };
 
   const handleAdvance = async () => {
     try {
@@ -118,6 +135,9 @@ function LiveSession() {
 
   const isActive = sessionData?.active === true;
 
+  if (isLoading) {
+    return <p>Loading session...</p>;
+  }
   // if (!isActive) {
   //   return (
   //     <div className="p-4">
@@ -163,7 +183,7 @@ function LiveSession() {
               onClick={async () => {
                 await handleStop();
                 setShowStopModal(true);
-                // handleStop();
+                handleStop();
               }}
             >
               Stop Game

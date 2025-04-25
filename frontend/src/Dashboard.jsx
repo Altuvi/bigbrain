@@ -20,7 +20,7 @@ function Dashboard({ token, email }) {
     if (token) {
       getGames();
     }
-  }, [token, gamesList]);
+  }, [token]);
 
   const getGames = async () => {
     try {
@@ -91,7 +91,7 @@ function Dashboard({ token, email }) {
       setCurrentSessionId(sessionId);
       setShowSessionModal(true);
 
-      // getGames();
+      getGames();
     } catch (error) {
       console.error("Error starting game:", error.response.data.error);
     }
@@ -107,7 +107,7 @@ function Dashboard({ token, email }) {
       const sessionId = response.data.data.sessionId;
       setCurrentSessionId(sessionId);
       setShowSessionModal(false);
-      // getGames();
+      getGames();
     } catch (error) {
       console.error("Error stopping game:", error.response.data.error);
     }
